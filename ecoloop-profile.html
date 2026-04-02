@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — My Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-bright: #52b788;
+    --green-light: #b7e4c7;
+    --cream: #f4f1e8;
+    --earth: #8b6f47;
+    --earth-light: #d4a96a;
+    --white: #ffffff;
+    --text-dark: #0f1f17;
+    --sidebar-w: 260px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #eef0eb;
+    color: var(--text-dark);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--green-deep);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.5rem;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--white);
+    text-decoration: none;
+    margin-bottom: 2.5rem;
+    display: block;
+  }
+  .sidebar-logo span { color: var(--green-bright); }
+
+  /* Profile mini */
+  .sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(82,183,136,0.2);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 2rem;
+  }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-bright), var(--green-mid));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+  .sidebar-profile .name { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+  .sidebar-profile .role {
+    font-size: 0.72rem;
+    color: var(--green-bright);
+    background: rgba(82,183,136,0.15);
+    padding: 0.15rem 0.5rem;
+    border-radius: 1rem;
+    display: inline-block;
+    margin-top: 0.15rem;
+  }
+
+  .nav-section { margin-bottom: 1.5rem; }
+  .nav-section-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    margin-bottom: 0.2rem;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); }
+  .nav-item.active { background: rgba(82,183,136,0.18); color: var(--white); }
+  .nav-item .ni { font-size: 1rem; }
+
+  .sidebar-bottom { margin-top: auto; }
+  .eco-points-card {
+    background: linear-gradient(135deg, var(--green-mid), #1a4a32);
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    border: 1px solid rgba(82,183,136,0.25);
+  }
+  .eco-points-card .ep-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; text-transform: uppercase; }
+  .eco-points-card .ep-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  .eco-points-card .ep-sub { font-size: 0.75rem; color: var(--green-light); margin-top: 0.2rem; }
+  .ep-bar { background: rgba(255,255,255,0.15); border-radius: 1rem; height: 5px; margin: 0.8rem 0 0.5rem; }
+  .ep-bar-fill { height: 100%; width: 62%; background: var(--green-bright); border-radius: 1rem; }
+  .ep-next { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2.5rem 2.5rem 3rem;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .topbar h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    letter-spacing: -0.02em;
+  }
+  .topbar p { font-size: 0.88rem; color: #7a9a87; margin-top: 0.1rem; }
+  .topbar-right { display: flex; gap: 0.8rem; align-items: center; }
+
+  .notif-btn {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--white);
+    border: 1.5px solid rgba(45,106,79,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .notif-btn:hover { border-color: var(--green-bright); }
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 8px; height: 8px;
+    background: var(--earth-light);
+    border-radius: 50%;
+    border: 2px solid #eef0eb;
+  }
+
+  .btn-new-request {
+    background: var(--green-deep);
+    color: var(--white);
+    padding: 0.6rem 1.3rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-new-request:hover { background: var(--green-mid); }
+
+  /* STAT CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 1.4rem;
+    border: 1.5px solid rgba(45,106,79,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(26,58,42,0.08); }
+  .stat-card .sc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+  .stat-card .sc-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+  .sc-icon.green { background: rgba(82,183,136,0.12); }
+  .sc-icon.earth { background: rgba(139,111,71,0.12); }
+  .sc-icon.blue  { background: rgba(59,130,246,0.1); }
+  .sc-icon.yellow{ background: rgba(234,179,8,0.1); }
+  .sc-badge {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .sc-badge.up { background: rgba(82,183,136,0.12); color: var(--green-mid); }
+  .sc-badge.down { background: rgba(224,82,82,0.1); color: #e05252; }
+  .stat-card .sc-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    line-height: 1;
+  }
+  .stat-card .sc-label { font-size: 0.8rem; color: #8aaa95; margin-top: 0.3rem; }
+
+  /* CONTENT GRID */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1.5px solid rgba(45,106,79,0.08);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+  }
+  .card-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--green-deep);
+  }
+  .card-header a {
+    font-size: 0.8rem;
+    color: var(--green-mid);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* RECYCLING ACTIVITY */
+  .activity-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    background: #f8f9f5;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .activity-item:hover { background: #f0f5ed; }
+  .ai-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .ai-icon.recycle { background: rgba(82,183,136,0.15); }
+  .ai-icon.shop { background: rgba(139,111,71,0.12); }
+  .ai-icon.pending { background: rgba(234,179,8,0.12); }
+  .ai-body { flex: 1; }
+  .ai-title { font-size: 0.88rem; font-weight: 600; color: var(--green-deep); }
+  .ai-sub { font-size: 0.75rem; color: #8aaa95; margin-top: 0.1rem; }
+  .ai-right { text-align: right; }
+  .ai-points { font-size: 0.85rem; font-weight: 600; color: var(--green-mid); }
+  .ai-date { font-size: 0.72rem; color: #aac4b4; }
+  .status-pill {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 1rem;
+    font-weight: 500;
+  }
+  .status-pill.done { background: rgba(82,183,136,0.12); color: var(--green-mid); }
+  .status-pill.pending { background: rgba(234,179,8,0.1); color: #b45309; }
+  .status-pill.transit { background: rgba(59,130,246,0.1); color: #1d4ed8; }
+
+  /* IMPACT CARD */
+  .impact-stats { display: flex; flex-direction: column; gap: 1rem; }
+  .impact-item { }
+  .impact-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+  .impact-label { font-size: 0.85rem; font-weight: 500; color: var(--green-deep); }
+  .impact-val { font-size: 0.85rem; font-weight: 600; color: var(--green-mid); }
+  .impact-bar { background: #eef0eb; border-radius: 1rem; height: 7px; overflow: hidden; }
+  .impact-fill { height: 100%; border-radius: 1rem; }
+  .fill-green { background: linear-gradient(90deg, var(--green-mid), var(--green-bright)); }
+  .fill-earth  { background: linear-gradient(90deg, var(--earth), var(--earth-light)); }
+  .fill-blue   { background: linear-gradient(90deg, #3b82f6, #93c5fd); }
+
+  .impact-big {
+    background: linear-gradient(135deg, var(--green-deep), #0d2018);
+    border-radius: 14px;
+    padding: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .impact-big .ib-icon { font-size: 2rem; }
+  .impact-big .ib-text strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--white);
+  }
+  .impact-big .ib-text span { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+
+  /* BOTTOM GRID */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  /* UPCOMING PICKUPS */
+  .pickup-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .pickup-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    background: #f8f9f5;
+    border-radius: 12px;
+    border-left: 3px solid var(--green-bright);
+  }
+  .pickup-date {
+    text-align: center;
+    background: var(--green-deep);
+    border-radius: 10px;
+    padding: 0.5rem 0.7rem;
+    min-width: 44px;
+    flex-shrink: 0;
+  }
+  .pickup-date .pd-day { font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1; }
+  .pickup-date .pd-mon { font-size: 0.65rem; color: var(--green-light); letter-spacing: 0.05em; text-transform: uppercase; }
+  .pickup-info { flex: 1; }
+  .pickup-info .pi-title { font-size: 0.88rem; font-weight: 600; color: var(--green-deep); }
+  .pickup-info .pi-sub { font-size: 0.75rem; color: #8aaa95; margin-top: 0.15rem; }
+  .pickup-type {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    background: rgba(82,183,136,0.1);
+    color: var(--green-mid);
+    font-weight: 500;
+  }
+
+  /* RECENT ORDERS */
+  .order-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    background: #f8f9f5;
+    border-radius: 12px;
+  }
+  .order-thumb {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .t1 { background: linear-gradient(135deg, #d4edda, #a8d5b5); }
+  .t2 { background: linear-gradient(135deg, #fef9c3, #fde68a); }
+  .t3 { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+  .order-info { flex: 1; }
+  .order-info .oi-name { font-size: 0.88rem; font-weight: 600; color: var(--green-deep); }
+  .order-info .oi-price { font-size: 0.78rem; color: var(--earth); font-weight: 500; margin-top: 0.1rem; }
+  .order-status { font-size: 0.72rem; font-weight: 500; }
+  .os-delivered { color: var(--green-mid); }
+  .os-transit { color: #1d4ed8; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 1.5rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="ecoloop.html" class="sidebar-logo">Eco<span>Loop</span></a>
+
+  <div class="sidebar-profile">
+    <div class="avatar" id="user-avatar">--</div>
+    <div>
+      <div class="name" id="user-name">Loading...</div>
+      <div class="role" id="user-role">--</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" href="#"><span class="ni">📊</span> Dashboard</a>
+    <a class="nav-item" href="#"><span class="ni">♻️</span> Recycling</a>
+    <a class="nav-item" href="#"><span class="ni">🛍️</span> Marketplace</a>
+    <a class="nav-item" href="#"><span class="ni">📦</span> My Orders</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="#"><span class="ni">👤</span> Profile</a>
+    <a class="nav-item" href="#"><span class="ni">🗺️</span> Nearby Receivers</a>
+    <a class="nav-item" href="#"><span class="ni">🔔</span> Notifications</a>
+    <a class="nav-item" href="#"><span class="ni">⚙️</span> Settings</a>
+    <a class="nav-item" href="#" id="logout-btn" style="color:rgba(224,82,82,0.7);margin-top:0.5rem"><span class="ni">🚪</span> Logout</a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="eco-points-card">
+      <div class="ep-label">EcoPoints</div>
+      <div class="ep-num" id="ep-num">0</div>
+      <div class="ep-sub" id="ep-sub">Welcome to EcoLoop 🌿</div>
+      <div class="ep-bar"><div class="ep-bar-fill" id="ep-bar-fill" style="width:0%"></div></div>
+      <div class="ep-next" id="ep-next">2000 pts to Silver tier</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar reveal">
+    <div>
+      <h1 id="greeting">Good morning 🌿</h1>
+      <p id="location-date">Loading...</p>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <button class="btn-new-request">+ New Request</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <div class="sc-top">
+        <div class="sc-icon green">♻️</div>
+        <span class="sc-badge up" title="vs last month">+12% vs last month</span>
+      </div>
+      <div class="sc-num">48</div>
+      <div class="sc-label">Total Pickups Done</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="sc-top">
+        <div class="sc-icon earth">🌱</div>
+        <span class="sc-badge up">+8% vs last month</span>
+      </div>
+      <div class="sc-num">1,240</div>
+      <div class="sc-label">EcoPoints Earned</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="sc-top">
+        <div class="sc-icon blue">⚖️</div>
+        <span class="sc-badge up">+5% vs last month</span>
+      </div>
+      <div class="sc-num">184 kg</div>
+      <div class="sc-label">Waste Recycled</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="sc-top">
+        <div class="sc-icon yellow">🛒</div>
+        <span class="sc-badge down">-2% vs last month</span>
+      </div>
+      <div class="sc-num">7</div>
+      <div class="sc-label">Orders This Month</div>
+    </div>
+  </div>
+
+  <!-- CONTENT GRID -->
+  <div class="content-grid">
+    <!-- RECENT ACTIVITY -->
+    <div class="card reveal">
+      <div class="card-header">
+        <h3>Recent Activity</h3>
+        <a href="#">View all →</a>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="ai-icon recycle">♻️</div>
+          <div class="ai-body">
+            <div class="ai-title">Plastic & Paper Pickup</div>
+            <div class="ai-sub">Receiver: GreenCollect Mumbai</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">+80 pts</div>
+            <div class="ai-date">Today</div>
+            <div class="status-pill done">Completed</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="ai-icon shop">🛍️</div>
+          <div class="ai-body">
+            <div class="ai-title">Bamboo Toothbrush Set</div>
+            <div class="ai-sub">Eco Marketplace purchase</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">₹299</div>
+            <div class="ai-date">Yesterday</div>
+            <div class="status-pill transit">In Transit</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="ai-icon pending">📦</div>
+          <div class="ai-body">
+            <div class="ai-title">Glass Bottles Pickup</div>
+            <div class="ai-sub">Receiver: EcoRecycle Co.</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">+60 pts</div>
+            <div class="ai-date">21 Mar</div>
+            <div class="status-pill pending">Pending</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="ai-icon recycle">♻️</div>
+          <div class="ai-body">
+            <div class="ai-title">Metal Scrap Pickup</div>
+            <div class="ai-sub">Receiver: GreenCollect Mumbai</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">+100 pts</div>
+            <div class="ai-date">18 Mar</div>
+            <div class="status-pill done">Completed</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="ai-icon shop">🛍️</div>
+          <div class="ai-body">
+            <div class="ai-title">Steel Water Bottle</div>
+            <div class="ai-sub">Eco Marketplace purchase</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">₹599</div>
+            <div class="ai-date">15 Mar</div>
+            <div class="status-pill done">Delivered</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPACT -->
+    <div class="card reveal">
+      <div class="card-header">
+        <h3>My Eco Impact</h3>
+        <a href="#">Details →</a>
+      </div>
+      <div class="impact-stats">
+        <div class="impact-item">
+          <div class="impact-top">
+            <span class="impact-label">♻️ Waste Diverted</span>
+            <span class="impact-val">184 kg · 74% of goal</span>
+          </div>
+          <div class="impact-bar"><div class="impact-fill fill-green" style="width:74%"></div></div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-top">
+            <span class="impact-label">💨 CO₂ Saved</span>
+            <span class="impact-val">92 kg · 58% of goal</span>
+          </div>
+          <div class="impact-bar"><div class="impact-fill fill-earth" style="width:58%"></div></div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-top">
+            <span class="impact-label">💧 Water Saved</span>
+            <span class="impact-val">1,200 L · 48% of goal</span>
+          </div>
+          <div class="impact-bar"><div class="impact-fill fill-blue" style="width:48%"></div></div>
+        </div>
+      </div>
+      <div class="impact-big">
+        <div class="ib-icon">🌳</div>
+        <div class="ib-text">
+          <strong>Equivalent to planting 8 trees</strong>
+          <span>Your recycling efforts this month</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+    <!-- UPCOMING PICKUPS -->
+    <div class="card reveal">
+      <div class="card-header">
+        <h3>Upcoming Pickups</h3>
+        <a href="#">Schedule →</a>
+      </div>
+      <div class="pickup-list">
+        <div class="pickup-item">
+          <div class="pickup-date"><div class="pd-day">25</div><div class="pd-mon">Mar</div></div>
+          <div class="pickup-info">
+            <div class="pi-title">E-Waste Pickup</div>
+            <div class="pi-sub">GreenCollect Mumbai · 10:00 AM</div>
+          </div>
+          <span class="pickup-type">Confirmed</span>
+        </div>
+        <div class="pickup-item">
+          <div class="pickup-date"><div class="pd-day">28</div><div class="pd-mon">Mar</div></div>
+          <div class="pickup-info">
+            <div class="pi-title">Cardboard & Paper</div>
+            <div class="pi-sub">EcoRecycle Co. · 2:30 PM</div>
+          </div>
+          <span class="pickup-type">Scheduled</span>
+        </div>
+        <div class="pickup-item">
+          <div class="pickup-date"><div class="pd-day">02</div><div class="pd-mon">Apr</div></div>
+          <div class="pickup-info">
+            <div class="pi-title">Mixed Plastics</div>
+            <div class="pi-sub">GreenCollect Mumbai · 11:00 AM</div>
+          </div>
+          <span class="pickup-type">Scheduled</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <div class="card reveal">
+      <div class="card-header">
+        <h3>Recent Orders</h3>
+        <a href="#">All orders →</a>
+      </div>
+      <div class="order-list">
+        <div class="order-item">
+          <div class="order-thumb t1">🎋</div>
+          <div class="order-info">
+            <div class="oi-name">Bamboo Toothbrush Set</div>
+            <div class="oi-price">₹299 · 22 Mar</div>
+          </div>
+          <span class="order-status os-transit">In Transit</span>
+        </div>
+        <div class="order-item">
+          <div class="order-thumb t3">💧</div>
+          <div class="order-info">
+            <div class="oi-name">Steel Water Bottle</div>
+            <div class="oi-price">₹599 · 15 Mar</div>
+          </div>
+          <span class="order-status os-delivered">Delivered</span>
+        </div>
+        <div class="order-item">
+          <div class="order-thumb t2">🌻</div>
+          <div class="order-info">
+            <div class="oi-name">Organic Beeswax Wraps</div>
+            <div class="oi-price">₹449 · 08 Mar</div>
+          </div>
+          <span class="order-status os-delivered">Delivered</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="page-transition" style="position:fixed;inset:0;background:#52b788;z-index:9999;transform:scaleY(0);transform-origin:top;pointer-events:none;transition:transform 0.35s cubic-bezier(0.76,0,0.24,1);"></div>
+
+<script src="ecoloop-backend.js"></script>
+<script>
+  // Auth guard
+  if (!EcoLoop.auth.requireAuth()) {}
+
+  // Populate real user data
+  const user = EcoLoop.auth.currentUser;
+  if (user) {
+    // Name & initials
+    document.querySelectorAll('.name').forEach(el => el.textContent = user.displayName || user.firstName);
+    document.querySelectorAll('.avatar').forEach(el => el.textContent = user.initials || 'U');
+    document.querySelectorAll('.role').forEach(el => el.textContent = user.role || 'Provider');
+
+    // Stats
+    const statNums = document.querySelectorAll('.sc-num');
+    if (statNums[0]) statNums[0].textContent = user.totalPickups || 0;
+    if (statNums[1]) statNums[1].textContent = (user.ecoPoints || 0).toLocaleString('en-IN');
+    if (statNums[2]) statNums[2].textContent = (user.wasteRecycled || 0) + ' kg';
+
+    // EcoPoints sidebar
+    document.querySelectorAll('.ep-num').forEach(el => el.textContent = (user.ecoPoints || 0).toLocaleString('en-IN'));
+
+    // Greeting
+    const greeting = document.querySelector('.topbar h1');
+    if (greeting) greeting.textContent = 'Good morning, ' + (user.firstName || user.displayName.split(' ')[0]) + ' 🌿';
+
+    // Location
+    const dateLine = document.querySelector('.topbar p');
+    if (dateLine) {
+      const now = new Date();
+      dateLine.textContent = now.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ' · ' + (user.city || 'India');
+    }
+  }
+
+  // Load real recent activity from requests
+  const requests = EcoLoop.db.getRequests().slice(0, 5);
+  if (requests.length) {
+    const actList = document.querySelector('.activity-list');
+    if (actList) {
+      const icons = { Plastic:'🥤', Paper:'📰', Metal:'🔩', Glass:'🍾', 'E-Waste':'💻', Organic:'🌿' };
+      actList.innerHTML = requests.map(r => `
+        <div class="activity-item">
+          <div class="ai-icon recycle">${icons[r.materials?.[0]] || '♻️'}</div>
+          <div class="ai-body">
+            <div class="ai-title">${(r.materials||['Items']).join(' & ')} Pickup</div>
+            <div class="ai-sub">Receiver: ${r.receiver || 'Assigned'}</div>
+          </div>
+          <div class="ai-right">
+            <div class="ai-points">+${r.estimatedPoints} pts</div>
+            <div class="ai-date">${EcoLoop.utils.timeAgo(r.createdAt)}</div>
+            <div class="status-pill ${r.status==='completed'?'done':r.status==='pending'?'pending':'transit'}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</div>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // Scroll reveals
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",
+    authDomain: "ecoloop-59fe5.firebaseapp.com",
+    projectId: "ecoloop-59fe5",
+    storageBucket: "ecoloop-59fe5.firebasestorage.app",
+    messagingSenderId: "1035537327435",
+    appId: "1:1035537327435:web:674f6ea8c807d82b73b4ce"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Auth guard — redirect to login if not logged in
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = 'ecoloop-login.html';
+      return;
+    }
+
+    // Load user profile from Firestore
+    try {
+      const userDoc = await getDoc(doc(db, 'users', user.uid));
+      if (userDoc.exists()) {
+        const data = userDoc.data();
+
+        // Update sidebar
+        document.getElementById('user-avatar').textContent = data.avatar || '??';
+        document.getElementById('user-name').textContent = data.fullName || user.displayName || 'User';
+        document.getElementById('user-role').textContent = data.role === 'receiver' ? 'Receiver' : 'Provider';
+
+        // Update greeting
+        const hour = new Date().getHours();
+        const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        document.getElementById('greeting').textContent = `${greet}, ${data.firstName} 🌿`;
+
+        // Update date & city
+        const today = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        document.getElementById('location-date').textContent = `${today} · ${data.city}`;
+
+        // Update EcoPoints
+        const pts = data.ecoPoints || 0;
+        document.getElementById('ep-num').textContent = pts.toLocaleString('en-IN');
+        const pct = Math.min((pts / 2000) * 100, 100);
+        document.getElementById('ep-bar-fill').style.width = pct + '%';
+        const remaining = Math.max(2000 - pts, 0);
+        document.getElementById('ep-next').textContent = remaining > 0 ? `${remaining} pts to Silver tier` : '🎉 Silver tier reached!';
+        document.getElementById('ep-sub').textContent = pts > 0 ? `+${pts} pts earned 🌿` : 'Start recycling to earn points!';
+      }
+    } catch (err) {
+      console.error('Error loading user data:', err);
+    }
+  });
+
+  // Logout
+  document.getElementById('logout-btn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await signOut(auth);
+    window.location.href = 'ecoloop-login.html';
+  });
+</script>
+</body>
+</html>

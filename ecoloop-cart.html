@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Cart & Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --green-deep:#1a3a2a; --green-mid:#2d6a4f; --green-bright:#52b788; --green-light:#b7e4c7; --cream:#f4f1e8; --earth:#8b6f47; --earth-light:#d4a96a; --white:#ffffff; --text-dark:#0f1f17; --sidebar-w:260px; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:#eef0eb; color:var(--text-dark); display:flex; min-height:100vh; }
+  .sidebar { width:var(--sidebar-w); background:var(--green-deep); display:flex; flex-direction:column; padding:2rem 1.5rem; position:fixed; top:0; left:0; bottom:0; z-index:10; overflow-y:auto; }
+  .sidebar-logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; color:var(--white); text-decoration:none; margin-bottom:2.5rem; display:block; }
+  .sidebar-logo span { color:var(--green-bright); }
+  .sidebar-profile { display:flex; align-items:center; gap:0.9rem; background:rgba(255,255,255,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:14px; padding:0.9rem 1rem; margin-bottom:2rem; }
+  .avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--green-bright),var(--green-mid)); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:var(--white); flex-shrink:0; }
+  .sidebar-profile .name { font-size:0.9rem; font-weight:600; color:var(--white); }
+  .sidebar-profile .role { font-size:0.72rem; color:var(--green-bright); background:rgba(82,183,136,0.15); padding:0.15rem 0.5rem; border-radius:1rem; display:inline-block; margin-top:0.15rem; }
+  .nav-section { margin-bottom:1.5rem; }
+  .nav-section-label { font-size:0.68rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.5rem; padding-left:0.5rem; }
+  .nav-item { display:flex; align-items:center; gap:0.8rem; padding:0.7rem 0.8rem; border-radius:10px; color:rgba(255,255,255,0.55); font-size:0.88rem; font-weight:500; cursor:pointer; transition:all 0.2s; text-decoration:none; margin-bottom:0.2rem; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:var(--white); }
+  .nav-item.active { background:rgba(82,183,136,0.18); color:var(--white); }
+  .nav-item .ni { font-size:1rem; }
+  .sidebar-bottom { margin-top:auto; }
+  .eco-points-card { background:linear-gradient(135deg,var(--green-mid),#1a4a32); border-radius:14px; padding:1.2rem; text-align:center; border:1px solid rgba(82,183,136,0.25); }
+  .ep-label { font-size:0.72rem; color:rgba(255,255,255,0.6); letter-spacing:0.08em; text-transform:uppercase; }
+  .ep-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--white); line-height:1.1; }
+  .ep-sub { font-size:0.75rem; color:var(--green-light); margin-top:0.2rem; }
+  .ep-bar { background:rgba(255,255,255,0.15); border-radius:1rem; height:5px; margin:0.8rem 0 0.5rem; }
+  .ep-bar-fill { height:100%; width:62%; background:var(--green-bright); border-radius:1rem; }
+  .ep-next { font-size:0.72rem; color:rgba(255,255,255,0.45); }
+
+  .main { margin-left:var(--sidebar-w); flex:1; padding:2.5rem; }
+
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+  .topbar-left { display:flex; align-items:center; gap:1rem; }
+  .back-btn { width:38px; height:38px; border-radius:10px; background:var(--white); border:1.5px solid rgba(45,106,79,0.12); display:flex; align-items:center; justify-content:center; font-size:1rem; cursor:pointer; text-decoration:none; transition:border-color 0.2s; }
+  .back-btn:hover { border-color:var(--green-bright); }
+  .topbar h1 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--green-deep); letter-spacing:-0.02em; }
+  .topbar p { font-size:0.85rem; color:#7a9a87; margin-top:0.1rem; }
+
+  /* CHECKOUT STEPS */
+  .checkout-steps { display:flex; gap:0; background:var(--white); border-radius:16px; padding:1rem 1.5rem; border:1.5px solid rgba(45,106,79,0.08); margin-bottom:2rem; }
+  .cs-item { display:flex; align-items:center; gap:0.6rem; flex:1; }
+  .cs-item:not(:last-child)::after { content:'›'; margin-left:auto; color:#c0d4c8; font-size:1.2rem; padding-right:0.5rem; }
+  .cs-num { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; flex-shrink:0; }
+  .cs-item.done .cs-num { background:var(--green-bright); color:var(--white); }
+  .cs-item.active .cs-num { background:var(--green-deep); color:var(--white); }
+  .cs-item.pending .cs-num { background:#eef0eb; color:#aac4b4; }
+  .cs-label { font-size:0.85rem; font-weight:500; }
+  .cs-item.active .cs-label { color:var(--green-deep); font-weight:600; }
+  .cs-item.pending .cs-label { color:#aac4b4; }
+  .cs-item.done .cs-label { color:var(--green-mid); }
+
+  /* MAIN GRID */
+  .cart-layout { display:grid; grid-template-columns:1fr 360px; gap:1.5rem; align-items:start; }
+
+  /* CART ITEMS */
+  .cart-card { background:var(--white); border-radius:20px; border:1.5px solid rgba(45,106,79,0.08); overflow:hidden; }
+  .cart-card-header { padding:1.2rem 1.5rem; border-bottom:1.5px solid rgba(45,106,79,0.08); display:flex; justify-content:space-between; align-items:center; }
+  .cart-card-header h3 { font-size:1rem; font-weight:600; color:var(--green-deep); }
+  .clear-btn { font-size:0.8rem; color:#e05252; background:none; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+  .cart-items { }
+  .cart-item { display:flex; align-items:center; gap:1.1rem; padding:1.2rem 1.5rem; border-bottom:1.5px solid rgba(45,106,79,0.05); transition:background 0.2s; }
+  .cart-item:last-child { border-bottom:none; }
+  .cart-item:hover { background:#fafbf8; }
+  .ci-thumb { width:64px; height:64px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:2rem; flex-shrink:0; }
+  .t1 { background:linear-gradient(135deg,#d4edda,#a8d5b5); }
+  .t2 { background:linear-gradient(135deg,#fef9c3,#fde68a); }
+  .t3 { background:linear-gradient(135deg,#dbeafe,#bfdbfe); }
+  .t4 { background:linear-gradient(135deg,#ffe4e6,#fecdd3); }
+  .ci-info { flex:1; }
+  .ci-name { font-size:0.92rem; font-weight:600; color:var(--green-deep); margin-bottom:0.25rem; }
+  .ci-pts { font-size:0.75rem; color:var(--green-mid); background:rgba(82,183,136,0.1); padding:0.1rem 0.5rem; border-radius:1rem; display:inline-block; }
+  .ci-qty { display:flex; align-items:center; gap:0; border:1.5px solid rgba(45,106,79,0.15); border-radius:8px; overflow:hidden; margin-top:0.5rem; width:fit-content; }
+  .cq-btn { width:30px; height:28px; border:none; background:var(--white); cursor:pointer; font-size:1rem; color:var(--green-mid); transition:background 0.2s; }
+  .cq-btn:hover { background:rgba(82,183,136,0.08); }
+  .cq-val { width:32px; text-align:center; font-size:0.85rem; font-weight:600; background:var(--white); border:none; outline:none; }
+  .ci-right { text-align:right; }
+  .ci-price { font-size:1rem; font-weight:700; color:var(--earth); }
+  .ci-remove { background:none; border:none; cursor:pointer; font-size:0.78rem; color:#aac4b4; margin-top:0.3rem; display:block; transition:color 0.2s; }
+  .ci-remove:hover { color:#e05252; }
+
+  /* ECO POINTS REDEMPTION */
+  .ecopoints-box { background:rgba(82,183,136,0.05); border:1.5px solid rgba(82,183,136,0.2); border-radius:16px; padding:1.2rem 1.5rem; margin:0 1.5rem 1.2rem; }
+  .ep-box-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem; }
+  .ep-box-header h4 { font-size:0.9rem; font-weight:600; color:var(--green-deep); display:flex; align-items:center; gap:0.5rem; }
+  .ep-toggle { position:relative; width:40px; height:22px; }
+  .ep-toggle input { opacity:0; width:0; height:0; }
+  .ep-slider { position:absolute; inset:0; background:#c0d4c8; border-radius:22px; cursor:pointer; transition:0.3s; }
+  .ep-slider::before { content:''; position:absolute; width:16px; height:16px; left:3px; bottom:3px; background:var(--white); border-radius:50%; transition:0.3s; }
+  .ep-toggle input:checked + .ep-slider { background:var(--green-mid); }
+  .ep-toggle input:checked + .ep-slider::before { transform:translateX(18px); }
+  .ep-box-body { font-size:0.82rem; color:#6a8a78; }
+  .ep-box-body strong { color:var(--green-mid); }
+  .ep-redeemed { font-size:0.82rem; color:var(--green-mid); font-weight:600; margin-top:0.4rem; display:none; }
+
+  /* ORDER SUMMARY */
+  .order-summary { background:var(--white); border-radius:20px; border:1.5px solid rgba(45,106,79,0.08); overflow:hidden; position:sticky; top:2rem; }
+  .os-header { padding:1.2rem 1.5rem; border-bottom:1.5px solid rgba(45,106,79,0.08); }
+  .os-header h3 { font-size:1rem; font-weight:600; color:var(--green-deep); }
+  .os-body { padding:1.2rem 1.5rem; }
+  .os-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.7rem; font-size:0.88rem; }
+  .os-row .label { color:#8aaa95; }
+  .os-row .value { font-weight:600; color:var(--green-deep); }
+  .os-row .value.green { color:var(--green-mid); }
+  .os-row .value.red { color:#e05252; }
+  .os-divider { height:1px; background:rgba(45,106,79,0.08); margin:0.8rem 0; }
+  .os-total { display:flex; justify-content:space-between; align-items:center; }
+  .os-total .t-label { font-size:1rem; font-weight:600; color:var(--green-deep); }
+  .os-total .t-val { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:var(--earth); }
+
+  .pts-earn-row { background:rgba(82,183,136,0.06); border-radius:10px; padding:0.7rem 0.9rem; margin:1rem 0; display:flex; align-items:center; gap:0.6rem; font-size:0.8rem; color:#5a7a68; }
+  .pts-earn-row strong { color:var(--green-mid); }
+
+  /* ADDRESS */
+  .address-section { margin-top:1.2rem; padding-top:1.2rem; border-top:1.5px solid rgba(45,106,79,0.08); }
+  .address-section h4 { font-size:0.82rem; font-weight:600; color:var(--green-deep); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.8rem; }
+  .address-box { background:#f8f9f5; border-radius:12px; padding:0.9rem; font-size:0.82rem; color:#5a7a68; line-height:1.6; position:relative; }
+  .change-addr { position:absolute; top:0.6rem; right:0.8rem; font-size:0.75rem; color:var(--green-mid); cursor:pointer; font-weight:500; }
+
+  /* PAYMENT */
+  .payment-section { margin-top:1.2rem; padding-top:1.2rem; border-top:1.5px solid rgba(45,106,79,0.08); }
+  .payment-section h4 { font-size:0.82rem; font-weight:600; color:var(--green-deep); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.8rem; }
+  .payment-methods { display:flex; flex-direction:column; gap:0.5rem; }
+  .pm-btn { display:flex; align-items:center; gap:0.8rem; padding:0.7rem 0.9rem; border:1.5px solid rgba(45,106,79,0.15); border-radius:10px; background:var(--white); cursor:pointer; transition:all 0.2s; font-size:0.85rem; }
+  .pm-btn:hover { border-color:var(--green-bright); }
+  .pm-btn.selected { border-color:var(--green-mid); background:rgba(45,106,79,0.05); }
+  .pm-icon { font-size:1.2rem; }
+  .pm-label { font-weight:500; color:var(--green-deep); flex:1; }
+  .pm-check { width:18px; height:18px; border-radius:50%; border:2px solid rgba(45,106,79,0.2); display:flex; align-items:center; justify-content:center; font-size:0.65rem; }
+  .pm-btn.selected .pm-check { background:var(--green-mid); border-color:var(--green-mid); color:var(--white); }
+
+  .btn-checkout { width:100%; padding:1rem; background:var(--green-deep); color:var(--white); border:none; border-radius:14px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; margin-top:1.2rem; transition:all 0.2s; box-shadow:0 4px 16px rgba(26,58,42,0.2); }
+  .btn-checkout:hover { background:var(--green-mid); transform:translateY(-1px); }
+
+  /* SUCCESS */
+  .success-overlay { display:none; position:fixed; inset:0; background:rgba(15,31,23,0.7); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .success-overlay.show { display:flex; }
+  .success-box { background:var(--white); border-radius:24px; padding:3rem 2.5rem; text-align:center; max-width:420px; width:90%; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+  .success-icon { font-size:4rem; margin-bottom:1rem; }
+  .success-box h2 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--green-deep); margin-bottom:0.5rem; }
+  .success-box p { font-size:0.88rem; color:#6a8a78; line-height:1.6; margin-bottom:1.2rem; }
+  .success-detail { background:#f8f9f5; border-radius:12px; padding:1rem; margin-bottom:1.2rem; font-size:0.85rem; color:#5a7a68; line-height:1.7; }
+  .success-pts { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(82,183,136,0.1); border:1px solid rgba(82,183,136,0.25); border-radius:2rem; padding:0.5rem 1.2rem; font-size:0.88rem; font-weight:600; color:var(--green-mid); margin-bottom:1.2rem; }
+  .success-actions { display:flex; gap:0.8rem; justify-content:center; }
+  .btn-sp { background:var(--green-deep); color:var(--white); padding:0.75rem 1.5rem; border-radius:12px; font-size:0.88rem; font-weight:600; border:none; cursor:pointer; transition:background 0.2s; }
+  .btn-sp:hover { background:var(--green-mid); }
+  .btn-ss { background:transparent; color:var(--green-mid); padding:0.75rem 1.5rem; border-radius:12px; font-size:0.88rem; font-weight:500; border:1.5px solid rgba(45,106,79,0.2); cursor:pointer; }
+
+  /* EMPTY CART */
+  .empty-cart { text-align:center; padding:4rem 2rem; }
+  .empty-cart .ec-icon { font-size:4rem; margin-bottom:1rem; }
+  .empty-cart h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--green-deep); margin-bottom:0.5rem; }
+  .empty-cart p { font-size:0.88rem; color:#8aaa95; margin-bottom:1.5rem; }
+  .btn-shop { background:var(--green-deep); color:var(--white); padding:0.8rem 1.8rem; border-radius:12px; font-size:0.9rem; font-weight:600; border:none; cursor:pointer; text-decoration:none; display:inline-block; }
+
+  @keyframes popIn { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+  @media(max-width:960px) { .cart-layout{grid-template-columns:1fr;} }
+  @media(max-width:768px) { .sidebar{display:none;} .main{margin-left:0;padding:1.5rem;} }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="ecoloop.html" class="sidebar-logo">Eco<span>Loop</span></a>
+  <div class="sidebar-profile">
+    <div class="avatar">RS</div>
+    <div><div class="name">Riya Sharma</div><div class="role">Provider</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="ecoloop-profile.html"><span class="ni">📊</span> Dashboard</a>
+    <a class="nav-item" href="ecoloop-request.html"><span class="ni">♻️</span> Recycling</a>
+    <a class="nav-item active" href="ecoloop-marketplace.html"><span class="ni">🛍️</span> Marketplace</a>
+    <a class="nav-item active" href="#"><span class="ni">📦</span> My Orders</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="#"><span class="ni">👤</span> Profile</a>
+    <a class="nav-item" href="#"><span class="ni">🗺️</span> Nearby Receivers</a>
+    <a class="nav-item" href="#"><span class="ni">🔔</span> Notifications</a>
+    <a class="nav-item" href="#"><span class="ni">⚙️</span> Settings</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="eco-points-card">
+      <div class="ep-label">EcoPoints</div>
+      <div class="ep-num">1,240</div>
+      <div class="ep-sub">+240 this week 🌿</div>
+      <div class="ep-bar"><div class="ep-bar-fill"></div></div>
+      <div class="ep-next">760 pts to Silver tier</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="ecoloop-marketplace.html" class="back-btn">←</a>
+      <div>
+        <h1>Cart & Checkout 🛒</h1>
+        <p>Review your eco-friendly picks before placing the order</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT STEPS -->
+  <div class="checkout-steps">
+    <div class="cs-item active"><div class="cs-num">1</div><div class="cs-label">Cart</div></div>
+    <div class="cs-item pending"><div class="cs-num">2</div><div class="cs-label">Address</div></div>
+    <div class="cs-item pending"><div class="cs-num">3</div><div class="cs-label">Payment</div></div>
+    <div class="cs-item pending"><div class="cs-num">4</div><div class="cs-label">Confirm</div></div>
+  </div>
+
+  <div class="cart-layout">
+    <!-- LEFT: CART ITEMS -->
+    <div>
+      <div class="cart-card" id="cart-card">
+        <div class="cart-card-header">
+          <h3 id="cart-title">Your Cart (3 items)</h3>
+          <button class="clear-btn" onclick="clearCart()">Clear all</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+          <!-- populated by JS -->
+        </div>
+        <div class="empty-cart" id="empty-cart" style="display:none">
+          <div class="ec-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Add some eco-friendly products to get started</p>
+          <a href="ecoloop-marketplace.html" class="btn-shop">Browse Marketplace</a>
+        </div>
+      </div>
+
+      <!-- ECOPOINTS REDEMPTION -->
+      <div class="ecopoints-box" id="ecopoints-box" style="margin-top:1rem;margin-left:0;margin-right:0;border-radius:16px;">
+        <div class="ep-box-header">
+          <h4>🌿 Redeem EcoPoints</h4>
+          <label class="ep-toggle">
+            <input type="checkbox" id="ep-toggle-input" onchange="toggleEcoPoints(this)"/>
+            <span class="ep-slider"></span>
+          </label>
+        </div>
+        <div class="ep-box-body">You have <strong>1,240 EcoPoints</strong> (worth <strong>₹124</strong>). Toggle to apply at checkout.</div>
+        <div class="ep-redeemed" id="ep-redeemed">✅ −₹124 discount applied with EcoPoints!</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: ORDER SUMMARY -->
+    <div class="order-summary">
+      <div class="os-header"><h3>Order Summary</h3></div>
+      <div class="os-body">
+        <div class="os-row"><span class="label">Subtotal</span><span class="value" id="os-subtotal">₹0</span></div>
+        <div class="os-row"><span class="label">Delivery</span><span class="value green">Free 🎉</span></div>
+        <div class="os-row"><span class="label">EcoPoints Discount</span><span class="value red" id="os-discount">—</span></div>
+        <div class="os-divider"></div>
+        <div class="os-total"><span class="t-label">Total</span><span class="t-val" id="os-total">₹0</span></div>
+
+        <div class="pts-earn-row">🌿 You'll earn <strong id="os-pts">+0 EcoPoints</strong> on this order</div>
+
+        <!-- ADDRESS -->
+        <div class="address-section">
+          <h4>Delivery Address</h4>
+          <div class="address-box">
+            Riya Sharma<br>Flat 4B, Green Residency<br>Andheri West, Mumbai — 400058
+            <span class="change-addr">Change</span>
+          </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="payment-section">
+          <h4>Payment Method</h4>
+          <div class="payment-methods">
+            <button class="pm-btn selected" onclick="selectPM(this)">
+              <span class="pm-icon">💳</span><span class="pm-label">UPI / GPay</span><span class="pm-check">✓</span>
+            </button>
+            <button class="pm-btn" onclick="selectPM(this)">
+              <span class="pm-icon">🏦</span><span class="pm-label">Net Banking</span><span class="pm-check"></span>
+            </button>
+            <button class="pm-btn" onclick="selectPM(this)">
+              <span class="pm-icon">💵</span><span class="pm-label">Cash on Delivery</span><span class="pm-check"></span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-checkout" onclick="placeOrder()">🌿 Place Order</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p>Your eco-friendly order is confirmed and on its way!</p>
+    <div class="success-detail">
+      📦 Order #ECO-20250323<br>
+      🚚 Estimated delivery: 3–5 business days<br>
+      📍 Andheri West, Mumbai
+    </div>
+    <div class="success-pts" id="success-pts">🌿 +135 EcoPoints earned</div>
+    <div class="success-actions">
+      <button class="btn-sp" onclick="window.location.href='ecoloop-profile.html'">Go to Dashboard</button>
+      <button class="btn-ss" onclick="window.location.href='ecoloop-marketplace.html'">Shop More</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Default cart items if localStorage is empty
+  let cart = JSON.parse(localStorage.getItem('ecoloop-cart') || '[]');
+  if (!cart.length) {
+    cart = [
+      {name:'Bamboo Toothbrush Set', price:299, pts:30, qty:1, icon:'🎋', bg:'t1'},
+      {name:'Organic Beeswax Wraps', price:449, pts:45, qty:1, icon:'🌻', bg:'t2'},
+      {name:'Insulated Steel Water Bottle', price:599, pts:60, qty:1, icon:'💧', bg:'t3'},
+    ];
+  } else {
+    // Add icons for display
+    const iconMap = {'Bamboo Toothbrush Set':'🎋','Organic Beeswax Wraps':'🌻','Insulated Steel Water Bottle':'💧','Natural Soap Bar':'🌸','Compost Bin':'🪣','Upcycled Tote Bag':'👜','Seed Starter Kit':'🌱','Zero-Waste Shampoo Bar':'🧴','Bamboo Cutlery Set':'🍴','Solar Garden Lamp':'☀️','Upcycled Paper Journal':'📓','Reusable Produce Bags':'🧺'};
+    const bgMap = {'🎋':'t1','🌻':'t2','💧':'t3','🌸':'t4'};
+    cart.forEach(i=>{ i.icon=iconMap[i.name]||'🌿'; i.bg=bgMap[i.icon]||'t1'; });
+  }
+
+  let ecoPointsApplied = false;
+
+  function renderCart() {
+    const container = document.getElementById('cart-items');
+    const empty = document.getElementById('empty-cart');
+    const title = document.getElementById('cart-title');
+    if (!cart.length) { container.innerHTML=''; empty.style.display='block'; document.getElementById('ecopoints-box').style.display='none'; return; }
+    empty.style.display='none';
+    const total = cart.reduce((s,i)=>s+i.qty,0);
+    title.textContent = `Your Cart (${total} item${total>1?'s':''})`;
+    container.innerHTML = cart.map((item,idx)=>`
+      <div class="cart-item">
+        <div class="ci-thumb ${item.bg}">${item.icon}</div>
+        <div class="ci-info">
+          <div class="ci-name">${item.name}</div>
+          <div class="ci-pts">+${item.pts * item.qty} pts</div>
+          <div class="ci-qty">
+            <button class="cq-btn" onclick="changeQty(${idx},-1)">−</button>
+            <span class="cq-val">${item.qty}</span>
+            <button class="cq-btn" onclick="changeQty(${idx},1)">+</button>
+          </div>
+        </div>
+        <div class="ci-right">
+          <div class="ci-price">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+          <button class="ci-remove" onclick="removeItem(${idx})">✕ Remove</button>
+        </div>
+      </div>`).join('');
+    updateSummary();
+  }
+
+  function changeQty(idx, d) {
+    cart[idx].qty = Math.max(1, cart[idx].qty + d);
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function removeItem(idx) {
+    cart.splice(idx, 1);
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function updateSummary() {
+    const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+    const pts = cart.reduce((s,i)=>s+i.pts*i.qty, 0);
+    const discount = ecoPointsApplied ? 124 : 0;
+    const total = Math.max(0, subtotal - discount);
+    document.getElementById('os-subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN');
+    document.getElementById('os-total').textContent = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('os-pts').textContent = '+' + pts + ' EcoPoints';
+    document.getElementById('os-discount').textContent = discount ? '−₹124' : '—';
+    document.getElementById('success-pts').textContent = '🌿 +' + pts + ' EcoPoints earned';
+  }
+
+  function toggleEcoPoints(cb) {
+    ecoPointsApplied = cb.checked;
+    document.getElementById('ep-redeemed').style.display = cb.checked ? 'block' : 'none';
+    updateSummary();
+  }
+
+  function selectPM(btn) {
+    document.querySelectorAll('.pm-btn').forEach(b=>{ b.classList.remove('selected'); b.querySelector('.pm-check').textContent=''; });
+    btn.classList.add('selected');
+    btn.querySelector('.pm-check').textContent='✓';
+  }
+
+  function placeOrder() {
+    cart = [];
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    document.getElementById('success-overlay').classList.add('show');
+  }
+
+  renderCart();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  const app = initializeApp({apiKey:"AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",authDomain:"ecoloop-59fe5.firebaseapp.com",projectId:"ecoloop-59fe5",storageBucket:"ecoloop-59fe5.firebasestorage.app",messagingSenderId:"1035537327435",appId:"1:1035537327435:web:674f6ea8c807d82b73b4ce"});
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, user => { if (!user) window.location.href = "ecoloop-login.html"; });
+</script>
+</body>
+</html>

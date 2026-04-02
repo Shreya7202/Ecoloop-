@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Real App Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── THEME VARIABLES ── */
+[data-theme="light"] {
+  --bg: #eef0eb;
+  --surface: #ffffff;
+  --surface2: #f4f1e8;
+  --border: rgba(45,106,79,0.12);
+  --text: #0f1f17;
+  --text2: #5a7a68;
+  --text3: #8aaa95;
+  --sidebar-bg: #1a3a2a;
+  --green-deep: #1a3a2a;
+  --green-mid: #2d6a4f;
+  --green-bright: #52b788;
+  --green-light: #b7e4c7;
+  --earth: #8b6f47;
+  --earth-light: #d4a96a;
+  --skeleton: linear-gradient(90deg, #e8ede8 25%, #d4ddd4 50%, #e8ede8 75%);
+  --shadow: 0 8px 32px rgba(26,58,42,0.1);
+  --nav-blur: rgba(244,241,232,0.88);
+}
+[data-theme="dark"] {
+  --bg: #0a1a10;
+  --surface: #112318;
+  --surface2: #0f1f14;
+  --border: rgba(82,183,136,0.12);
+  --text: #e8f5ee;
+  --text2: #7ab89a;
+  --text3: #4a7a5a;
+  --sidebar-bg: #081510;
+  --green-deep: #52b788;
+  --green-mid: #52b788;
+  --green-bright: #74d4a0;
+  --green-light: #1a4a2a;
+  --earth: #d4a96a;
+  --earth-light: #e8c080;
+  --skeleton: linear-gradient(90deg, #1a2e1e 25%, #243d28 50%, #1a2e1e 75%);
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --nav-blur: rgba(10,26,16,0.92);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+html { scroll-behavior: smooth; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── PAGE TRANSITION OVERLAY ── */
+.page-transition {
+  position: fixed; inset: 0; background: var(--green-bright);
+  z-index: 9999; transform: scaleY(0); transform-origin: bottom;
+  transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+  pointer-events: none;
+}
+.page-transition.enter { transform: scaleY(1); transform-origin: bottom; }
+.page-transition.exit { transform: scaleY(0); transform-origin: top; }
+
+/* ── TOP NAV ── */
+.topnav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 1rem 2rem;
+  background: var(--nav-blur);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; color:var(--text); text-decoration:none; }
+.logo span { color:var(--green-bright); }
+.nav-right { display:flex; align-items:center; gap:0.8rem; }
+
+/* DARK MODE TOGGLE */
+.theme-toggle {
+  width: 52px; height: 28px; border-radius:28px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  cursor: pointer; position:relative; transition: background 0.3s;
+  display:flex; align-items:center; padding:3px;
+}
+.theme-toggle .knob {
+  width:20px; height:20px; border-radius:50%;
+  background: var(--green-mid); transition: transform 0.3s;
+  display:flex; align-items:center; justify-content:center; font-size:0.7rem;
+}
+[data-theme="dark"] .theme-toggle .knob { transform: translateX(24px); }
+
+.notif-btn {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--surface); border:1.5px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:1rem; position:relative;
+}
+.notif-dot { position:absolute; top:6px; right:6px; width:8px; height:8px; background:var(--earth-light); border-radius:50%; border:2px solid var(--bg); }
+
+.avatar-btn {
+  width:38px; height:38px; border-radius:50%;
+  background:linear-gradient(135deg,var(--green-bright),var(--green-mid));
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.85rem; font-weight:700; color:#fff; cursor:pointer;
+}
+
+/* ── MOBILE NAV ── */
+.mobile-nav {
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:var(--surface); border-top:1.5px solid var(--border);
+  padding:0.6rem 0; backdrop-filter:blur(16px);
+}
+.mobile-nav-items { display:flex; justify-content:space-around; }
+.mn-item { display:flex; flex-direction:column; align-items:center; gap:0.2rem; padding:0.4rem 1rem; cursor:pointer; text-decoration:none; }
+.mn-item .mn-icon { font-size:1.3rem; }
+.mn-item .mn-label { font-size:0.62rem; color:var(--text3); font-weight:500; }
+.mn-item.active .mn-label { color:var(--green-bright); }
+.mn-item.active .mn-icon { filter:drop-shadow(0 0 4px var(--green-bright)); }
+
+/* ── MAIN CONTENT ── */
+.main { padding-top:70px; }
+
+/* ── SECTION TABS ── */
+.demo-tabs {
+  display:flex; gap:0.5rem; padding:1.5rem 2rem 0;
+  overflow-x:auto; scrollbar-width:none;
+}
+.demo-tabs::-webkit-scrollbar { display:none; }
+.dtab {
+  padding:0.55rem 1.2rem; border-radius:2rem; font-size:0.82rem; font-weight:500;
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text2);
+  cursor:pointer; white-space:nowrap; transition:all 0.2s;
+}
+.dtab:hover { border-color:var(--green-bright); color:var(--green-mid); }
+.dtab.active { background:var(--green-mid); border-color:var(--green-mid); color:#fff; }
+
+/* ── PANELS ── */
+.panel { display:none; padding:1.5rem 2rem 2rem; animation:fadeUp 0.35s ease both; }
+.panel.active { display:block; }
+
+/* ── SKELETON LOADER ── */
+.skeleton-section { }
+.skeleton-label { font-size:0.75rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1rem; }
+.sk { background:var(--skeleton); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:8px; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.sk-topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; }
+.sk-title { height:32px; width:220px; border-radius:10px; }
+.sk-btn { height:36px; width:120px; border-radius:10px; }
+.sk-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+.sk-card { background:var(--surface); border-radius:16px; padding:1.2rem; border:1.5px solid var(--border); }
+.sk-icon { height:40px; width:40px; border-radius:10px; margin-bottom:0.8rem; }
+.sk-num { height:28px; width:80px; border-radius:6px; margin-bottom:0.5rem; }
+.sk-label { height:12px; width:100px; border-radius:6px; }
+.sk-chart { height:180px; border-radius:16px; }
+.sk-list { display:flex; flex-direction:column; gap:0.8rem; }
+.sk-item { display:flex; align-items:center; gap:1rem; background:var(--surface); border-radius:12px; padding:1rem; border:1.5px solid var(--border); }
+.sk-avatar { width:42px; height:42px; border-radius:50%; flex-shrink:0; }
+.sk-lines { flex:1; display:flex; flex-direction:column; gap:0.5rem; }
+.sk-line-long { height:12px; width:70%; border-radius:6px; }
+.sk-line-short { height:10px; width:45%; border-radius:6px; }
+
+/* SKELETON → LOADED transition */
+.skeleton-wrap { position:relative; }
+.skeleton-overlay { position:absolute; inset:0; z-index:2; background:var(--bg); transition:opacity 0.5s, visibility 0.5s; }
+.skeleton-overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+.loaded-content { opacity:0; transition:opacity 0.5s 0.2s; }
+.loaded-content.visible { opacity:1; }
+
+/* ── DARK MODE PANEL ── */
+.dm-showcase { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.dm-card {
+  border-radius:20px; overflow:hidden; border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.dm-card-header { padding:1rem 1.2rem; font-size:0.78rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+.light-card .dm-card-header { background:#f4f1e8; color:#1a3a2a; }
+.dark-card .dm-card-header { background:#081510; color:#52b788; }
+.dm-card-body { padding:1.2rem; }
+.light-card .dm-card-body { background:#ffffff; }
+.dark-card .dm-card-body { background:#112318; }
+
+.dm-stat-row { display:grid; grid-template-columns:repeat(2,1fr); gap:0.7rem; margin-bottom:0.8rem; }
+.dm-stat { border-radius:12px; padding:0.9rem; }
+.light-card .dm-stat { background:#f4f1e8; }
+.dark-card .dm-stat { background:#0a1a10; }
+.dm-stat .ds-num { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; line-height:1; margin-bottom:0.2rem; }
+.light-card .dm-stat .ds-num { color:#1a3a2a; }
+.dark-card .dm-stat .ds-num { color:#e8f5ee; }
+.dm-stat .ds-label { font-size:0.72rem; }
+.light-card .dm-stat .ds-label { color:#8aaa95; }
+.dark-card .dm-stat .ds-label { color:#4a7a5a; }
+
+.dm-activity { display:flex; flex-direction:column; gap:0.5rem; }
+.dm-act-item { display:flex; align-items:center; gap:0.8rem; padding:0.7rem 0.8rem; border-radius:10px; }
+.light-card .dm-act-item { background:#f8f9f5; }
+.dark-card .dm-act-item { background:#0a1a10; }
+.dm-act-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+.light-card .dm-act-icon { background:rgba(82,183,136,0.12); }
+.dark-card .dm-act-icon { background:rgba(82,183,136,0.08); }
+.dm-act-text { flex:1; font-size:0.8rem; }
+.light-card .dm-act-text { color:#1a3a2a; }
+.dark-card .dm-act-text { color:#7ab89a; }
+.dm-act-pts { font-size:0.78rem; font-weight:600; color:#52b788; }
+
+/* ── MAP PANEL ── */
+.map-layout { display:grid; grid-template-columns:1fr 320px; gap:1.5rem; }
+.map-container {
+  background:var(--surface); border-radius:20px; border:1.5px solid var(--border);
+  overflow:hidden; height:420px; position:relative;
+}
+.map-placeholder {
+  width:100%; height:100%;
+  background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 30%, #81c784 60%, #a5d6a7 100%);
+  position:relative; overflow:hidden;
+}
+[data-theme="dark"] .map-placeholder {
+  background: linear-gradient(135deg, #1a3a2a 0%, #0d2018 30%, #1a3a2a 60%, #0d2018 100%);
+}
+/* Fake map roads */
+.map-road { position:absolute; background:rgba(255,255,255,0.5); border-radius:2px; }
+[data-theme="dark"] .map-road { background:rgba(82,183,136,0.2); }
+.road-h1 { width:100%; height:3px; top:35%; }
+.road-h2 { width:100%; height:3px; top:65%; }
+.road-v1 { width:3px; height:100%; left:30%; }
+.road-v2 { width:3px; height:100%; left:65%; }
+.road-d1 { width:140%; height:3px; top:20%; left:-20%; transform:rotate(25deg); }
+
+.map-pin { position:absolute; display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:transform 0.2s; }
+.map-pin:hover { transform:scale(1.15); }
+.pin-bubble {
+  background:var(--green-deep); color:#fff; border-radius:12px;
+  padding:0.3rem 0.6rem; font-size:0.7rem; font-weight:600;
+  white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.2);
+  border:2px solid #fff; position:relative;
+}
+[data-theme="dark"] .pin-bubble { background:#52b788; color:#0a1a10; border-color:#1a3a2a; }
+.pin-bubble::after { content:''; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:var(--green-deep); border-bottom:none; }
+[data-theme="dark"] .pin-bubble::after { border-top-color:#52b788; }
+.pin-you .pin-bubble { background:var(--earth); border-color:#fff; }
+.pin-you .pin-bubble::after { border-top-color:var(--earth); }
+
+.map-overlay {
+  position:absolute; bottom:1rem; left:1rem; right:1rem;
+  background:rgba(255,255,255,0.95); border-radius:14px; padding:0.9rem 1.1rem;
+  display:flex; align-items:center; gap:0.8rem;
+  backdrop-filter:blur(8px); border:1px solid rgba(45,106,79,0.15);
+}
+[data-theme="dark"] .map-overlay { background:rgba(17,35,24,0.95); border-color:rgba(82,183,136,0.15); }
+.mo-icon { font-size:1.4rem; }
+.mo-text strong { display:block; font-size:0.88rem; color:var(--text); font-weight:600; }
+.mo-text span { font-size:0.75rem; color:var(--text3); }
+.mo-btn { margin-left:auto; background:var(--green-mid); color:#fff; border:none; padding:0.5rem 1rem; border-radius:8px; font-size:0.8rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+[data-theme="dark"] .mo-btn { background:#52b788; color:#0a1a10; }
+
+.receivers-list { display:flex; flex-direction:column; gap:0.8rem; }
+.receiver-card {
+  background:var(--surface); border-radius:16px; padding:1.1rem;
+  border:1.5px solid var(--border); cursor:pointer; transition:all 0.2s;
+}
+.receiver-card:hover { border-color:var(--green-bright); transform:translateX(4px); }
+.receiver-card.highlighted { border-color:var(--green-mid); background:rgba(82,183,136,0.05); }
+.rc-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+.rc-name { font-size:0.9rem; font-weight:600; color:var(--text); }
+.rc-dist { font-size:0.78rem; color:var(--green-mid); font-weight:600; }
+.rc-meta { font-size:0.75rem; color:var(--text3); margin-bottom:0.5rem; }
+.rc-tags { display:flex; gap:0.4rem; flex-wrap:wrap; }
+.rc-tag { font-size:0.68rem; background:rgba(82,183,136,0.1); color:var(--green-mid); padding:0.15rem 0.5rem; border-radius:1rem; }
+
+/* ── PAYMENT PANEL ── */
+.payment-layout { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.pay-card { background:var(--surface); border-radius:20px; border:1.5px solid var(--border); overflow:hidden; }
+.pay-header { padding:1.2rem 1.5rem; border-bottom:1.5px solid var(--border); }
+.pay-header h3 { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--text); }
+.pay-header p { font-size:0.82rem; color:var(--text3); margin-top:0.2rem; }
+.pay-body { padding:1.5rem; }
+
+/* ORDER ITEMS */
+.order-items { display:flex; flex-direction:column; gap:0.7rem; margin-bottom:1.2rem; }
+.oi-item { display:flex; align-items:center; gap:0.8rem; }
+.oi-thumb { width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; }
+.t1 { background:linear-gradient(135deg,#d4edda,#a8d5b5); }
+.t2 { background:linear-gradient(135deg,#fef9c3,#fde68a); }
+.t3 { background:linear-gradient(135deg,#dbeafe,#bfdbfe); }
+.oi-info { flex:1; }
+.oi-name { font-size:0.85rem; font-weight:600; color:var(--text); }
+.oi-qty { font-size:0.75rem; color:var(--text3); }
+.oi-price { font-size:0.9rem; font-weight:700; color:var(--earth); }
+
+.pay-divider { height:1px; background:var(--border); margin:1rem 0; }
+.pay-row { display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.5rem; }
+.pay-row .pr-label { color:var(--text3); }
+.pay-row .pr-val { font-weight:600; color:var(--text); }
+.pay-row .pr-val.green { color:var(--green-mid); }
+.pay-row .pr-val.red { color:#e05252; }
+.pay-total { display:flex; justify-content:space-between; align-items:center; padding:1rem 0 0; }
+.pay-total .pt-label { font-size:1rem; font-weight:600; color:var(--text); }
+.pay-total .pt-val { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:var(--earth); }
+
+/* RAZORPAY BUTTON */
+.razorpay-section { }
+.rp-methods { display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1.2rem; }
+.rp-method {
+  display:flex; align-items:center; gap:0.9rem;
+  padding:0.9rem 1rem; border-radius:12px;
+  border:1.5px solid var(--border); background:var(--surface);
+  cursor:pointer; transition:all 0.2s;
+}
+.rp-method:hover { border-color:var(--green-bright); }
+.rp-method.selected { border-color:#1a73e8; background:rgba(26,115,232,0.04); }
+.rp-icon { font-size:1.4rem; }
+.rp-label { flex:1; font-size:0.88rem; font-weight:500; color:var(--text); }
+.rp-sub { font-size:0.72rem; color:var(--text3); }
+.rp-radio { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; }
+.rp-method.selected .rp-radio { border-color:#1a73e8; background:#1a73e8; }
+.rp-method.selected .rp-radio::after { content:''; width:6px; height:6px; border-radius:50%; background:#fff; }
+
+.upi-input { position:relative; margin:0.5rem 0; }
+.upi-input input { width:100%; padding:0.75rem 1rem 0.75rem 2.6rem; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.9rem; background:var(--surface); color:var(--text); outline:none; transition:border-color 0.2s; }
+.upi-input input:focus { border-color:#1a73e8; }
+.upi-input input::placeholder { color:var(--text3); }
+.upi-input .ui-icon { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); font-size:0.95rem; }
+
+.ecopoints-redeem { display:flex; align-items:center; justify-content:space-between; background:rgba(82,183,136,0.06); border:1.5px solid rgba(82,183,136,0.18); border-radius:12px; padding:0.9rem 1rem; margin-bottom:1rem; }
+.er-left { display:flex; align-items:center; gap:0.6rem; font-size:0.85rem; color:var(--text); }
+.er-left strong { color:var(--green-mid); }
+.ep-toggle2 { position:relative; width:40px; height:22px; }
+.ep-toggle2 input { opacity:0; width:0; height:0; }
+.ep-slider2 { position:absolute; inset:0; background:rgba(45,106,79,0.2); border-radius:22px; cursor:pointer; transition:0.3s; }
+.ep-slider2::before { content:''; position:absolute; width:16px; height:16px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.3s; box-shadow:0 1px 4px rgba(0,0,0,0.15); }
+.ep-toggle2 input:checked + .ep-slider2 { background:var(--green-mid); }
+.ep-toggle2 input:checked + .ep-slider2::before { transform:translateX(18px); }
+
+.btn-pay {
+  width:100%; padding:1rem; border:none; border-radius:14px;
+  font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700;
+  cursor:pointer; transition:all 0.25s; letter-spacing:0.02em;
+  background:linear-gradient(135deg,#1a73e8,#0d5dbf);
+  color:#fff; box-shadow:0 4px 16px rgba(26,115,232,0.3);
+  display:flex; align-items:center; justify-content:center; gap:0.6rem;
+}
+.btn-pay:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(26,115,232,0.4); }
+.btn-pay:active { transform:translateY(0); }
+.rp-logo { font-size:0.75rem; opacity:0.7; }
+
+.secure-badge { display:flex; align-items:center; justify-content:center; gap:0.4rem; margin-top:0.8rem; font-size:0.75rem; color:var(--text3); }
+
+/* PAYMENT SUCCESS ANIMATION */
+.pay-success { display:none; text-align:center; padding:2rem; }
+.pay-success.show { display:block; animation:fadeUp 0.5s ease both; }
+.ps-circle { width:80px; height:80px; border-radius:50%; background:rgba(82,183,136,0.12); border:3px solid var(--green-bright); display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1rem; animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+.pay-success h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--text); margin-bottom:0.4rem; }
+.pay-success p { font-size:0.85rem; color:var(--text3); margin-bottom:1rem; }
+.ps-order { background:var(--surface2); border-radius:12px; padding:1rem; font-size:0.82rem; color:var(--text2); line-height:1.8; margin-bottom:1rem; }
+
+/* ── PUSH NOTIFICATION DEMO ── */
+.notif-demo { max-width:420px; }
+.notif-phone {
+  background:var(--surface); border-radius:28px; overflow:hidden;
+  border:6px solid var(--text); box-shadow:var(--shadow);
+  position:relative; height:500px;
+}
+.phone-status { background:var(--text); color:var(--bg); padding:0.4rem 1.5rem; display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; }
+.phone-screen { background:var(--bg); height:calc(100% - 32px); padding:1rem; overflow:hidden; }
+.phone-time { font-family:'Playfair Display',serif; font-size:2.5rem; font-weight:700; color:var(--text); text-align:center; margin-bottom:0.5rem; }
+.phone-date { font-size:0.8rem; color:var(--text3); text-align:center; margin-bottom:1.5rem; }
+
+.push-notif {
+  background:rgba(255,255,255,0.9); border-radius:16px; padding:0.9rem 1rem;
+  display:flex; align-items:center; gap:0.8rem; margin-bottom:0.7rem;
+  box-shadow:0 4px 16px rgba(0,0,0,0.1); border:1px solid rgba(45,106,79,0.1);
+  animation:slideDown 0.4s cubic-bezier(0.34,1.2,0.64,1) both;
+}
+[data-theme="dark"] .push-notif { background:rgba(17,35,24,0.95); border-color:rgba(82,183,136,0.15); }
+.push-notif:nth-child(2) { animation-delay:0.8s; }
+.push-notif:nth-child(3) { animation-delay:1.6s; }
+.push-notif:nth-child(4) { animation-delay:2.4s; }
+@keyframes slideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+.pn-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.pn-icon.green { background:rgba(82,183,136,0.15); }
+.pn-icon.earth { background:rgba(139,111,71,0.12); }
+.pn-icon.blue { background:rgba(59,130,246,0.1); }
+.pn-body strong { display:block; font-size:0.8rem; font-weight:600; color:var(--text); }
+.pn-body span { font-size:0.72rem; color:var(--text3); }
+.pn-time { font-size:0.65rem; color:var(--text3); margin-left:auto; white-space:nowrap; }
+
+.notif-controls { margin-top:1.5rem; display:flex; flex-direction:column; gap:0.7rem; }
+.nc-item { display:flex; align-items:center; justify-content:space-between; background:var(--surface); border-radius:12px; padding:0.9rem 1rem; border:1.5px solid var(--border); }
+.nc-label { font-size:0.88rem; color:var(--text); font-weight:500; display:flex; align-items:center; gap:0.5rem; }
+.nc-toggle { position:relative; width:40px; height:22px; }
+.nc-toggle input { opacity:0; width:0; height:0; }
+.nc-slider { position:absolute; inset:0; background:rgba(45,106,79,0.2); border-radius:22px; cursor:pointer; transition:0.3s; }
+.nc-slider::before { content:''; position:absolute; width:16px; height:16px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.3s; box-shadow:0 1px 4px rgba(0,0,0,0.15); }
+.nc-toggle input:checked + .nc-slider { background:var(--green-mid); }
+.nc-toggle input:checked + .nc-slider::before { transform:translateX(18px); }
+
+/* ── TRANSITIONS PANEL ── */
+.transition-demo { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.td-card {
+  background:var(--surface); border-radius:16px; padding:1.5rem;
+  border:1.5px solid var(--border); text-align:center; cursor:pointer;
+  transition:all 0.2s; position:relative; overflow:hidden;
+}
+.td-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--green-bright); }
+.td-icon { font-size:2rem; margin-bottom:0.8rem; }
+.td-name { font-size:0.9rem; font-weight:600; color:var(--text); margin-bottom:0.4rem; }
+.td-desc { font-size:0.78rem; color:var(--text3); line-height:1.4; }
+.td-preview {
+  height:60px; background:var(--surface2); border-radius:10px; margin-top:1rem;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.tp-bar { height:4px; width:60%; background:var(--green-bright); border-radius:2px; }
+.td-card:hover .tp-bar { animation:slideBar 0.6s ease infinite alternate; }
+@keyframes slideBar { from{width:20%} to{width:90%} }
+
+.demo-btn { background:var(--green-deep); color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:10px; font-size:0.82rem; font-weight:600; cursor:pointer; margin-top:0.6rem; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+[data-theme="dark"] .demo-btn { background:#52b788; color:#0a1a10; }
+.demo-btn:hover { opacity:0.85; transform:scale(1.02); }
+
+/* ── RESPONSIVE PANEL ── */
+.responsive-demo { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.5rem; align-items:end; }
+.device-frame { border-radius:16px; overflow:hidden; border:3px solid var(--text); background:var(--text); }
+.device-screen { background:var(--bg); padding:0.8rem; }
+.device-label { text-align:center; font-size:0.7rem; color:var(--text3); padding:0.4rem 0; letter-spacing:0.08em; text-transform:uppercase; }
+.mini-nav { background:var(--green-deep); height:24px; border-radius:4px; margin-bottom:0.5rem; display:flex; align-items:center; padding:0 0.5rem; gap:0.3rem; }
+.mn-dot { width:8px; height:8px; background:var(--green-bright); border-radius:50%; opacity:0.6; font-size:0.4rem; display:flex; align-items:center; justify-content:center; color:#fff; }
+.mini-grid { display:grid; gap:0.3rem; }
+.mini-grid.cols2 { grid-template-columns:1fr 1fr; }
+.mini-grid.cols3 { grid-template-columns:1fr 1fr 1fr; }
+.mini-card { background:var(--surface); border-radius:4px; height:28px; border:1px solid var(--border); }
+.mini-card.tall { height:48px; }
+.mini-hero { background:linear-gradient(135deg,var(--green-mid),var(--green-deep)); height:50px; border-radius:6px; margin-bottom:0.4rem; display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#fff; font-weight:600; }
+.mini-bottom-nav { background:var(--surface); height:24px; border-radius:4px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; }
+.mbn-item { font-size:0.6rem; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes popIn { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .dm-showcase { grid-template-columns:1fr; }
+  .map-layout { grid-template-columns:1fr; }
+  .payment-layout { grid-template-columns:1fr; }
+  .transition-demo { grid-template-columns:1fr 1fr; }
+  .responsive-demo { grid-template-columns:1fr; }
+  .sk-cards { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:600px) {
+  .topnav { padding:0.8rem 1rem; }
+  .panel { padding:1rem; }
+  .demo-tabs { padding:1rem 1rem 0; }
+  .mobile-nav { display:block; }
+  .main { padding-bottom:70px; }
+  .transition-demo { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-transition" id="page-transition"></div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a href="#" class="logo">Eco<span>Loop</span></a>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+      <div class="knob" id="theme-knob">🌙</div>
+    </button>
+    <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    <div class="avatar-btn">RS</div>
+  </div>
+</nav>
+
+<!-- DEMO TABS -->
+<div class="main">
+  <div class="demo-tabs">
+    <div class="dtab active" onclick="showPanel('skeleton')">⏳ Loading Skeletons</div>
+    <div class="dtab" onclick="showPanel('darkmode')">🌙 Dark Mode</div>
+    <div class="dtab" onclick="showPanel('map')">🗺️ Live Map</div>
+    <div class="dtab" onclick="showPanel('payment')">💳 Razorpay UI</div>
+    <div class="dtab" onclick="showPanel('notifications')">🔔 Push Notifications</div>
+    <div class="dtab" onclick="showPanel('transitions')">✨ Transitions</div>
+    <div class="dtab" onclick="showPanel('responsive')">📱 Mobile Layout</div>
+  </div>
+
+  <!-- SKELETON PANEL -->
+  <div class="panel active" id="panel-skeleton">
+    <div class="skeleton-label">Loading state → then real content appears</div>
+    <div class="skeleton-wrap" style="position:relative">
+      <div class="skeleton-overlay" id="sk-overlay">
+        <div class="sk-topbar">
+          <div class="sk sk-title"></div>
+          <div class="sk sk-btn"></div>
+        </div>
+        <div class="sk-cards">
+          <div class="sk-card"><div class="sk sk-icon"></div><div class="sk sk-num"></div><div class="sk sk-label"></div></div>
+          <div class="sk-card"><div class="sk sk-icon"></div><div class="sk sk-num"></div><div class="sk sk-label"></div></div>
+          <div class="sk-card"><div class="sk sk-icon"></div><div class="sk sk-num"></div><div class="sk sk-label"></div></div>
+          <div class="sk-card"><div class="sk sk-icon"></div><div class="sk sk-num"></div><div class="sk sk-label"></div></div>
+        </div>
+        <div class="sk sk-chart" style="margin-bottom:1.2rem"></div>
+        <div class="sk-list">
+          <div class="sk-item"><div class="sk sk-avatar"></div><div class="sk-lines"><div class="sk sk-line-long"></div><div class="sk sk-line-short"></div></div></div>
+          <div class="sk-item"><div class="sk sk-avatar"></div><div class="sk-lines"><div class="sk sk-line-long"></div><div class="sk sk-line-short"></div></div></div>
+          <div class="sk-item"><div class="sk sk-avatar"></div><div class="sk-lines"><div class="sk sk-line-long"></div><div class="sk sk-line-short"></div></div></div>
+        </div>
+      </div>
+
+      <div class="loaded-content" id="sk-loaded">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <div><div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text)">Good morning, Riya 🌿</div><div style="font-size:0.85rem;color:var(--text3);margin-top:0.2rem">Your dashboard is ready</div></div>
+          <button class="demo-btn" onclick="replaySkeleton()">↺ Replay Loading</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+          <div style="background:var(--surface);border-radius:16px;padding:1.2rem;border:1.5px solid var(--border)"><div style="font-size:1.4rem;margin-bottom:0.5rem">♻️</div><div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text)">48</div><div style="font-size:0.78rem;color:var(--text3);margin-top:0.2rem">Total Pickups</div></div>
+          <div style="background:var(--surface);border-radius:16px;padding:1.2rem;border:1.5px solid var(--border)"><div style="font-size:1.4rem;margin-bottom:0.5rem">🌿</div><div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text)">1,240</div><div style="font-size:0.78rem;color:var(--text3);margin-top:0.2rem">EcoPoints</div></div>
+          <div style="background:var(--surface);border-radius:16px;padding:1.2rem;border:1.5px solid var(--border)"><div style="font-size:1.4rem;margin-bottom:0.5rem">⚖️</div><div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text)">184 kg</div><div style="font-size:0.78rem;color:var(--text3);margin-top:0.2rem">Waste Recycled</div></div>
+          <div style="background:var(--surface);border-radius:16px;padding:1.2rem;border:1.5px solid var(--border)"><div style="font-size:1.4rem;margin-bottom:0.5rem">🛒</div><div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text)">7</div><div style="font-size:0.78rem;color:var(--text3);margin-top:0.2rem">Orders</div></div>
+        </div>
+        <div style="background:var(--surface);border-radius:16px;padding:1.5rem;border:1.5px solid var(--border);margin-bottom:1.2rem">
+          <div style="font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:1rem">Recent Activity</div>
+          ${['Plastic & Paper Pickup · +80 pts · ♻️','Bamboo Toothbrush Set · ₹299 · 🛍️','Glass Bottles Pickup · Pending · 📦'].map(t=>`<div style="display:flex;align-items:center;gap:0.8rem;padding:0.75rem;background:var(--surface2);border-radius:10px;margin-bottom:0.5rem;font-size:0.85rem;color:var(--text2)">${t}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DARK MODE PANEL -->
+  <div class="panel" id="panel-darkmode">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+      <div><div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text)">Dark Mode — Side by Side</div><div style="font-size:0.85rem;color:var(--text3);margin-top:0.2rem">Toggle the 🌙 button in the top right to switch your current view</div></div>
+    </div>
+    <div class="dm-showcase">
+      <div class="dm-card light-card">
+        <div class="dm-card-header">☀️ Light Mode</div>
+        <div class="dm-card-body">
+          <div class="dm-stat-row">
+            <div class="dm-stat"><div class="ds-num">48</div><div class="ds-label">Pickups</div></div>
+            <div class="dm-stat"><div class="ds-num">1,240</div><div class="ds-label">EcoPoints</div></div>
+          </div>
+          <div class="dm-activity">
+            <div class="dm-act-item"><div class="dm-act-icon">♻️</div><div class="dm-act-text">Plastic Pickup</div><div class="dm-act-pts">+80 pts</div></div>
+            <div class="dm-act-item"><div class="dm-act-icon">🛍️</div><div class="dm-act-text">Bamboo Toothbrush</div><div class="dm-act-pts">₹299</div></div>
+            <div class="dm-act-item"><div class="dm-act-icon">📦</div><div class="dm-act-text">Glass Pickup</div><div class="dm-act-pts">Pending</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dm-card dark-card">
+        <div class="dm-card-header">🌙 Dark Mode</div>
+        <div class="dm-card-body">
+          <div class="dm-stat-row">
+            <div class="dm-stat"><div class="ds-num">48</div><div class="ds-label">Pickups</div></div>
+            <div class="dm-stat"><div class="ds-num">1,240</div><div class="ds-label">EcoPoints</div></div>
+          </div>
+          <div class="dm-activity">
+            <div class="dm-act-item"><div class="dm-act-icon">♻️</div><div class="dm-act-text">Plastic Pickup</div><div class="dm-act-pts">+80 pts</div></div>
+            <div class="dm-act-item"><div class="dm-act-icon">🛍️</div><div class="dm-act-text">Bamboo Toothbrush</div><div class="dm-act-pts">₹299</div></div>
+            <div class="dm-act-item"><div class="dm-act-icon">📦</div><div class="dm-act-text">Glass Pickup</div><div class="dm-act-pts">Pending</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP PANEL -->
+  <div class="panel" id="panel-map">
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.4rem">Nearby Receivers Map</div>
+    <div style="font-size:0.85rem;color:var(--text3);margin-bottom:1.2rem">Live Google Maps integration — shows verified receivers near your location</div>
+    <div class="map-layout">
+      <div class="map-container">
+        <div class="map-placeholder">
+          <div class="map-road road-h1"></div>
+          <div class="map-road road-h2"></div>
+          <div class="map-road road-v1"></div>
+          <div class="map-road road-v2"></div>
+          <div class="map-road road-d1"></div>
+          <div class="map-pin" style="top:30%;left:25%" onclick="highlightReceiver(0)"><div class="pin-bubble">GreenCollect<br>1.2 km</div></div>
+          <div class="map-pin" style="top:55%;left:58%" onclick="highlightReceiver(1)"><div class="pin-bubble">EcoRecycle<br>2.8 km</div></div>
+          <div class="map-pin" style="top:20%;left:62%" onclick="highlightReceiver(2)"><div class="pin-bubble">PureEarth<br>4.1 km</div></div>
+          <div class="map-pin pin-you" style="top:48%;left:38%"><div class="pin-bubble">📍 You</div></div>
+        </div>
+        <div class="map-overlay">
+          <div class="mo-icon">📍</div>
+          <div class="mo-text"><strong>Andheri West, Mumbai</strong><span>3 receivers within 5 km</span></div>
+          <button class="mo-btn">Use My Location</button>
+        </div>
+      </div>
+      <div class="receivers-list" id="receivers-list">
+        <div class="receiver-card highlighted" onclick="highlightReceiver(0)">
+          <div class="rc-top"><span class="rc-name">♻️ GreenCollect Mumbai</span><span class="rc-dist">1.2 km</span></div>
+          <div class="rc-meta">⭐ 4.9 · 320 pickups · Open now</div>
+          <div class="rc-tags"><span class="rc-tag">Plastic</span><span class="rc-tag">Paper</span><span class="rc-tag">Metal</span></div>
+        </div>
+        <div class="receiver-card" onclick="highlightReceiver(1)">
+          <div class="rc-top"><span class="rc-name">🏭 EcoRecycle Co.</span><span class="rc-dist">2.8 km</span></div>
+          <div class="rc-meta">⭐ 4.7 · 180 pickups · Open now</div>
+          <div class="rc-tags"><span class="rc-tag">Glass</span><span class="rc-tag">E-Waste</span><span class="rc-tag">Organic</span></div>
+        </div>
+        <div class="receiver-card" onclick="highlightReceiver(2)">
+          <div class="rc-top"><span class="rc-name">🌿 PureEarth Recyclers</span><span class="rc-dist">4.1 km</span></div>
+          <div class="rc-meta">⭐ 4.8 · 540 pickups · Open now</div>
+          <div class="rc-tags"><span class="rc-tag">All Types</span><span class="rc-tag">Bulk</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT PANEL -->
+  <div class="panel" id="panel-payment">
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.4rem">Razorpay Payment UI</div>
+    <div style="font-size:0.85rem;color:var(--text3);margin-bottom:1.2rem">Real Razorpay integration — just needs your Razorpay key to go live</div>
+    <div class="payment-layout">
+      <div class="pay-card">
+        <div class="pay-header"><h3>Order Summary</h3><p>3 eco-friendly items</p></div>
+        <div class="pay-body">
+          <div class="order-items">
+            <div class="oi-item"><div class="oi-thumb t1">🎋</div><div class="oi-info"><div class="oi-name">Bamboo Toothbrush Set</div><div class="oi-qty">Qty: 1</div></div><div class="oi-price">₹299</div></div>
+            <div class="oi-item"><div class="oi-thumb t2">🌻</div><div class="oi-info"><div class="oi-name">Organic Beeswax Wraps</div><div class="oi-qty">Qty: 1</div></div><div class="oi-price">₹449</div></div>
+            <div class="oi-item"><div class="oi-thumb t3">💧</div><div class="oi-info"><div class="oi-name">Steel Water Bottle</div><div class="oi-qty">Qty: 1</div></div><div class="oi-price">₹599</div></div>
+          </div>
+          <div class="pay-divider"></div>
+          <div class="pay-row"><span class="pr-label">Subtotal</span><span class="pr-val">₹1,347</span></div>
+          <div class="pay-row"><span class="pr-label">Delivery</span><span class="pr-val green">Free 🎉</span></div>
+          <div class="pay-row" id="ep-discount-row" style="display:none"><span class="pr-label">EcoPoints Discount</span><span class="pr-val red">−₹124</span></div>
+          <div class="pay-divider"></div>
+          <div class="pay-total"><span class="pt-label">Total</span><span class="pt-val" id="pay-total">₹1,347</span></div>
+        </div>
+      </div>
+
+      <div class="pay-card">
+        <div class="pay-header"><h3>Payment</h3><p>Secured by Razorpay</p></div>
+        <div class="pay-body" id="pay-body">
+          <div class="ecopoints-redeem">
+            <div class="er-left">🌿 Use <strong>1,240 pts</strong> = <strong>₹124 off</strong></div>
+            <label class="ep-toggle2"><input type="checkbox" onchange="toggleDiscount(this)"/><span class="ep-slider2"></span></label>
+          </div>
+          <div class="rp-methods">
+            <div class="rp-method selected" onclick="selectPM(this)">
+              <span class="rp-icon">📱</span>
+              <div><div class="rp-label">UPI</div><div class="rp-sub">GPay, PhonePe, Paytm</div></div>
+              <div class="rp-radio"></div>
+            </div>
+            <div class="rp-method" onclick="selectPM(this)">
+              <span class="rp-icon">💳</span>
+              <div><div class="rp-label">Credit / Debit Card</div><div class="rp-sub">Visa, Mastercard, RuPay</div></div>
+              <div class="rp-radio"></div>
+            </div>
+            <div class="rp-method" onclick="selectPM(this)">
+              <span class="rp-icon">🏦</span>
+              <div><div class="rp-label">Net Banking</div><div class="rp-sub">All major Indian banks</div></div>
+              <div class="rp-radio"></div>
+            </div>
+            <div class="rp-method" onclick="selectPM(this)">
+              <span class="rp-icon">💵</span>
+              <div><div class="rp-label">Cash on Delivery</div><div class="rp-sub">Pay when delivered</div></div>
+              <div class="rp-radio"></div>
+            </div>
+          </div>
+          <div class="upi-input">
+            <span class="ui-icon">📱</span>
+            <input type="text" placeholder="yourname@upi or mobile number"/>
+          </div>
+          <button class="btn-pay" onclick="simulatePay()">
+            <span>Pay ₹<span id="btn-pay-amt">1,347</span></span>
+            <span class="rp-logo">· Razorpay</span>
+          </button>
+          <div class="secure-badge">🔒 256-bit SSL encrypted · PCI DSS compliant</div>
+        </div>
+        <div class="pay-success" id="pay-success">
+          <div class="ps-circle">✅</div>
+          <h3>Payment Successful!</h3>
+          <p>Your order has been placed successfully</p>
+          <div class="ps-order">📦 Order #ECO-20250323<br>🚚 Delivery in 3–5 business days<br>🌿 +135 EcoPoints credited</div>
+          <button class="demo-btn" onclick="resetPay()">↺ Try Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div class="panel" id="panel-notifications">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:start">
+      <div class="notif-demo">
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:1rem">Live on your phone 📱</div>
+        <div class="notif-phone">
+          <div class="phone-status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="phone-screen">
+            <div class="phone-time">9:41</div>
+            <div class="phone-date">Monday, 23 March</div>
+            <div class="push-notif">
+              <div class="pn-icon green">♻️</div>
+              <div class="pn-body"><strong>Pickup Confirmed!</strong><span>GreenCollect will arrive tomorrow 9–11 AM</span></div>
+              <div class="pn-time">now</div>
+            </div>
+            <div class="push-notif">
+              <div class="pn-icon earth">🛍️</div>
+              <div class="pn-body"><strong>Order Shipped!</strong><span>Your Bamboo Toothbrush Set is on the way</span></div>
+              <div class="pn-time">2m ago</div>
+            </div>
+            <div class="push-notif">
+              <div class="pn-icon green">🌿</div>
+              <div class="pn-body"><strong>+80 EcoPoints Earned!</strong><span>From your last recycling pickup</span></div>
+              <div class="pn-time">1h ago</div>
+            </div>
+            <div class="push-notif">
+              <div class="pn-icon blue">🎉</div>
+              <div class="pn-body"><strong>New Eco Products!</strong><span>12 new sustainable items just added</span></div>
+              <div class="pn-time">3h ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:1rem">Notification Preferences</div>
+        <div class="notif-controls">
+          <div class="nc-item"><span class="nc-label">♻️ Pickup reminders</span><label class="nc-toggle"><input type="checkbox" checked/><span class="nc-slider"></span></label></div>
+          <div class="nc-item"><span class="nc-label">🛍️ Order & delivery updates</span><label class="nc-toggle"><input type="checkbox" checked/><span class="nc-slider"></span></label></div>
+          <div class="nc-item"><span class="nc-label">🌿 EcoPoints earned</span><label class="nc-toggle"><input type="checkbox" checked/><span class="nc-slider"></span></label></div>
+          <div class="nc-item"><span class="nc-label">🎉 New eco product alerts</span><label class="nc-toggle"><input type="checkbox"/><span class="nc-slider"></span></label></div>
+          <div class="nc-item"><span class="nc-label">📊 Weekly impact summary</span><label class="nc-toggle"><input type="checkbox" checked/><span class="nc-slider"></span></label></div>
+          <div class="nc-item"><span class="nc-label">🏆 Tier & reward updates</span><label class="nc-toggle"><input type="checkbox" checked/><span class="nc-slider"></span></label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSITIONS PANEL -->
+  <div class="panel" id="panel-transitions">
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.4rem">Page Transitions & Animations</div>
+    <div style="font-size:0.85rem;color:var(--text3);margin-bottom:1.2rem">Every page change feels smooth and intentional</div>
+    <div class="transition-demo">
+      <div class="td-card" onclick="demoTransition('fade')">
+        <div class="td-icon">🌫️</div>
+        <div class="td-name">Fade Transition</div>
+        <div class="td-desc">Smooth opacity fade between pages</div>
+        <div class="td-preview"><div class="tp-bar"></div></div>
+        <button class="demo-btn">Preview</button>
+      </div>
+      <div class="td-card" onclick="demoTransition('slide')">
+        <div class="td-icon">➡️</div>
+        <div class="td-name">Slide Transition</div>
+        <div class="td-desc">Pages slide in from the right</div>
+        <div class="td-preview"><div class="tp-bar" style="background:var(--earth-light)"></div></div>
+        <button class="demo-btn">Preview</button>
+      </div>
+      <div class="td-card" onclick="demoTransition('wipe')">
+        <div class="td-icon">🍃</div>
+        <div class="td-name">Green Wipe</div>
+        <div class="td-desc">EcoLoop's signature green curtain wipe</div>
+        <div class="td-preview"><div class="tp-bar" style="background:#52b788"></div></div>
+        <button class="demo-btn">Preview ← Active</button>
+      </div>
+      <div class="td-card">
+        <div class="td-icon">💀</div>
+        <div class="td-name">Skeleton → Content</div>
+        <div class="td-desc">Shimmer loaders replaced by real data</div>
+        <div class="td-preview"><div class="tp-bar" style="background:var(--text3)"></div></div>
+        <button class="demo-btn" onclick="showPanel('skeleton')">See Demo</button>
+      </div>
+      <div class="td-card">
+        <div class="td-icon">🌿</div>
+        <div class="td-name">Scroll Reveals</div>
+        <div class="td-desc">Elements fade up as you scroll down</div>
+        <div class="td-preview"><div class="tp-bar" style="background:var(--green-bright)"></div></div>
+        <button class="demo-btn" onclick="window.location.href='ecoloop.html'">See on Landing</button>
+      </div>
+      <div class="td-card">
+        <div class="td-icon">✨</div>
+        <div class="td-name">Micro-interactions</div>
+        <div class="td-desc">Buttons, toggles, and cards with tactile feel</div>
+        <div class="td-preview"><div class="tp-bar" style="background:var(--earth-light)"></div></div>
+        <button class="demo-btn">Hover me ↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONSIVE PANEL -->
+  <div class="panel" id="panel-responsive">
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:0.4rem">Mobile-First Responsive Layout</div>
+    <div style="font-size:0.85rem;color:var(--text3);margin-bottom:1.5rem">EcoLoop looks great on every screen size — desktop, tablet, and mobile</div>
+    <div class="responsive-demo">
+      <div>
+        <div class="device-frame">
+          <div class="device-screen">
+            <div class="mini-nav"><div class="mn-dot">E</div></div>
+            <div class="mini-hero">Dashboard</div>
+            <div class="mini-grid cols3" style="margin-bottom:0.4rem">
+              <div class="mini-card"></div><div class="mini-card"></div><div class="mini-card"></div>
+            </div>
+            <div class="mini-grid" style="margin-bottom:0.4rem">
+              <div class="mini-card tall"></div>
+            </div>
+            <div class="mini-grid cols2">
+              <div class="mini-card"></div><div class="mini-card"></div>
+            </div>
+          </div>
+        </div>
+        <div class="device-label">🖥️ Desktop</div>
+      </div>
+      <div>
+        <div class="device-frame" style="max-width:220px;margin:0 auto">
+          <div class="device-screen">
+            <div class="mini-nav"><div class="mn-dot">E</div></div>
+            <div class="mini-hero">Dashboard</div>
+            <div class="mini-grid cols2" style="margin-bottom:0.4rem">
+              <div class="mini-card"></div><div class="mini-card"></div>
+            </div>
+            <div class="mini-grid" style="margin-bottom:0.4rem">
+              <div class="mini-card tall"></div>
+            </div>
+          </div>
+        </div>
+        <div class="device-label">📱 Tablet</div>
+      </div>
+      <div>
+        <div class="device-frame" style="max-width:160px;margin:0 auto;border-radius:28px">
+          <div class="device-screen">
+            <div class="mini-hero" style="height:35px;font-size:0.5rem">EcoLoop</div>
+            <div class="mini-grid" style="margin-bottom:0.3rem">
+              <div class="mini-card"></div>
+            </div>
+            <div class="mini-grid" style="margin-bottom:0.3rem">
+              <div class="mini-card"></div>
+            </div>
+            <div class="mini-grid cols2" style="margin-bottom:0.3rem">
+              <div class="mini-card"></div><div class="mini-card"></div>
+            </div>
+            <div class="mini-bottom-nav"><span class="mbn-item">📊</span><span class="mbn-item">♻️</span><span class="mbn-item">🛍️</span><span class="mbn-item">👤</span></div>
+          </div>
+        </div>
+        <div class="device-label">📲 Mobile</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;background:var(--surface);border-radius:16px;padding:1.2rem;border:1.5px solid var(--border);font-size:0.85rem;color:var(--text2);line-height:1.8">
+      ✅ Sidebar collapses to bottom nav bar on mobile<br>
+      ✅ Grids reflow from 4-col → 2-col → 1-col<br>
+      ✅ Touch-friendly tap targets (min 44px)<br>
+      ✅ Smooth scroll & swipe gestures<br>
+      ✅ Works on Chrome, Safari, Firefox mobile
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-items">
+    <a class="mn-item active" href="ecoloop-profile.html"><div class="mn-icon">📊</div><div class="mn-label">Dashboard</div></a>
+    <a class="mn-item" href="ecoloop-request.html"><div class="mn-icon">♻️</div><div class="mn-label">Recycle</div></a>
+    <a class="mn-item" href="ecoloop-marketplace.html"><div class="mn-icon">🛍️</div><div class="mn-label">Shop</div></a>
+    <a class="mn-item" href="ecoloop-cart.html"><div class="mn-icon">🛒</div><div class="mn-label">Cart</div></a>
+    <a class="mn-item" href="#"><div class="mn-icon">👤</div><div class="mn-label">Profile</div></a>
+  </div>
+</nav>
+
+<script>
+  // THEME
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('theme-knob').textContent = isDark ? '🌙' : '☀️';
+  }
+
+  // PANELS
+  function showPanel(id) {
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('panel-'+id).classList.add('active');
+    event.target.classList.add('active');
+    if (id==='skeleton') replaySkeleton();
+  }
+
+  // SKELETON
+  function replaySkeleton() {
+    const overlay = document.getElementById('sk-overlay');
+    const loaded = document.getElementById('sk-loaded');
+    overlay.classList.remove('hidden');
+    loaded.classList.remove('visible');
+    setTimeout(()=>{ overlay.classList.add('hidden'); loaded.classList.add('visible'); }, 2200);
+  }
+  // Auto-play skeleton on load
+  setTimeout(replaySkeleton, 300);
+
+  // MAP
+  function highlightReceiver(idx) {
+    document.querySelectorAll('.receiver-card').forEach((c,i)=>{
+      c.classList.toggle('highlighted', i===idx);
+    });
+  }
+
+  // PAYMENT
+  function selectPM(btn) {
+    document.querySelectorAll('.rp-method').forEach(b=>{ b.classList.remove('selected'); b.querySelector('.rp-radio').innerHTML=''; });
+    btn.classList.add('selected');
+    btn.querySelector('.rp-radio').innerHTML='';
+  }
+
+  function toggleDiscount(cb) {
+    const row = document.getElementById('ep-discount-row');
+    const total = document.getElementById('pay-total');
+    const btn = document.getElementById('btn-pay-amt');
+    if (cb.checked) { row.style.display='flex'; total.textContent='₹1,223'; btn.textContent='1,223'; }
+    else { row.style.display='none'; total.textContent='₹1,347'; btn.textContent='1,347'; }
+  }
+
+  function simulatePay() {
+    const body = document.getElementById('pay-body');
+    const success = document.getElementById('pay-success');
+    body.style.display='none';
+    success.classList.add('show');
+  }
+
+  function resetPay() {
+    const body = document.getElementById('pay-body');
+    const success = document.getElementById('pay-success');
+    body.style.display='block';
+    success.classList.remove('show');
+  }
+
+  // TRANSITION DEMO
+  function demoTransition(type) {
+    const pt = document.getElementById('page-transition');
+    pt.classList.add('enter');
+    setTimeout(()=>{ pt.classList.remove('enter'); pt.classList.add('exit'); }, 400);
+    setTimeout(()=>pt.classList.remove('exit'), 800);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — New Recycling Request</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-bright: #52b788;
+    --green-light: #b7e4c7;
+    --cream: #f4f1e8;
+    --earth: #8b6f47;
+    --earth-light: #d4a96a;
+    --white: #ffffff;
+    --text-dark: #0f1f17;
+    --sidebar-w: 260px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #eef0eb;
+    color: var(--text-dark);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR (same as profile) ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--green-deep);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.5rem;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+  .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--white); text-decoration: none; margin-bottom: 2.5rem; display: block; }
+  .sidebar-logo span { color: var(--green-bright); }
+  .sidebar-profile { display: flex; align-items: center; gap: 0.9rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(82,183,136,0.2); border-radius: 14px; padding: 0.9rem 1rem; margin-bottom: 2rem; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--green-bright), var(--green-mid)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; color: var(--white); flex-shrink: 0; }
+  .sidebar-profile .name { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+  .sidebar-profile .role { font-size: 0.72rem; color: var(--green-bright); background: rgba(82,183,136,0.15); padding: 0.15rem 0.5rem; border-radius: 1rem; display: inline-block; margin-top: 0.15rem; }
+  .nav-section { margin-bottom: 1.5rem; }
+  .nav-section-label { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 0.5rem; padding-left: 0.5rem; }
+  .nav-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.8rem; border-radius: 10px; color: rgba(255,255,255,0.55); font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; margin-bottom: 0.2rem; }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); }
+  .nav-item.active { background: rgba(82,183,136,0.18); color: var(--white); }
+  .nav-item .ni { font-size: 1rem; }
+  .sidebar-bottom { margin-top: auto; }
+  .eco-points-card { background: linear-gradient(135deg, var(--green-mid), #1a4a32); border-radius: 14px; padding: 1.2rem; text-align: center; border: 1px solid rgba(82,183,136,0.25); }
+  .eco-points-card .ep-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; text-transform: uppercase; }
+  .eco-points-card .ep-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--white); line-height: 1.1; }
+  .eco-points-card .ep-sub { font-size: 0.75rem; color: var(--green-light); margin-top: 0.2rem; }
+  .ep-bar { background: rgba(255,255,255,0.15); border-radius: 1rem; height: 5px; margin: 0.8rem 0 0.5rem; }
+  .ep-bar-fill { height: 100%; width: 62%; background: var(--green-bright); border-radius: 1rem; }
+  .ep-next { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2.5rem;
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .topbar-left { display: flex; align-items: center; gap: 1rem; }
+  .back-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--white);
+    border: 1.5px solid rgba(45,106,79,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; cursor: pointer; text-decoration: none;
+    transition: border-color 0.2s;
+  }
+  .back-btn:hover { border-color: var(--green-bright); }
+  .topbar h1 { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; color: var(--green-deep); letter-spacing: -0.02em; }
+  .topbar p { font-size: 0.85rem; color: #7a9a87; margin-top: 0.1rem; }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 2.2rem;
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    border: 1.5px solid rgba(45,106,79,0.08);
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex: 1;
+    position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: calc(100% - 130px);
+    height: 2px;
+    background: rgba(45,106,79,0.1);
+    left: 130px;
+  }
+  .step.done:not(:last-child)::after { background: var(--green-bright); }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.82rem; font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step.pending .step-num { background: #eef0eb; color: #aac4b4; }
+  .step.active .step-num { background: var(--green-deep); color: var(--white); }
+  .step.done .step-num { background: var(--green-bright); color: var(--white); }
+  .step-info .s-title { font-size: 0.85rem; font-weight: 600; color: var(--green-deep); }
+  .step.pending .step-info .s-title { color: #aac4b4; }
+  .step-info .s-sub { font-size: 0.72rem; color: #aac4b4; }
+  .step.active .step-info .s-sub { color: var(--green-bright); }
+
+  /* FORM LAYOUT */
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* PANELS */
+  .form-panel {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.8rem;
+    border: 1.5px solid rgba(45,106,79,0.08);
+    display: none;
+  }
+  .form-panel.active { display: block; animation: fadeUp 0.35s ease both; }
+
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    margin-bottom: 0.3rem;
+  }
+  .panel-sub { font-size: 0.85rem; color: #8aaa95; margin-bottom: 1.5rem; }
+
+  /* MATERIAL GRID */
+  .material-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .material-btn {
+    border: 2px solid rgba(45,106,79,0.15);
+    border-radius: 14px;
+    padding: 1rem 0.8rem;
+    background: var(--white);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .material-btn:hover { border-color: var(--green-bright); background: rgba(82,183,136,0.04); }
+  .material-btn.selected { border-color: var(--green-mid); background: rgba(45,106,79,0.07); }
+  .material-btn .mb-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+  .material-btn .mb-label { font-size: 0.8rem; font-weight: 600; color: var(--green-deep); }
+  .material-btn .mb-sub { font-size: 0.7rem; color: #aac4b4; margin-top: 0.15rem; }
+  .material-btn.selected .mb-label { color: var(--green-mid); }
+
+  /* WEIGHT SLIDER */
+  .weight-section { margin-bottom: 1.5rem; }
+  .weight-display {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+  .weight-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--green-deep);
+  }
+  .weight-unit { font-size: 1rem; color: #8aaa95; }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, var(--green-bright) 0%, var(--green-bright) 40%, #e0e8e4 40%);
+    outline: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--green-deep);
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(26,58,42,0.25);
+    cursor: pointer;
+  }
+  .weight-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: #aac4b4; margin-top: 0.4rem; }
+
+  /* FORM FIELDS */
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green-deep); margin-bottom: 0.45rem; }
+  .input-wrap { position: relative; }
+  .input-wrap .icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1rem; pointer-events: none; }
+  input[type="text"], input[type="date"], input[type="time"], textarea, select {
+    width: 100%;
+    padding: 0.8rem 1rem 0.8rem 2.8rem;
+    border: 1.5px solid rgba(45,106,79,0.18);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    background: var(--white);
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  textarea { resize: vertical; min-height: 90px; padding-top: 0.8rem; }
+  input:focus, select:focus, textarea:focus { border-color: var(--green-bright); box-shadow: 0 0 0 3px rgba(82,183,136,0.12); }
+  input::placeholder, textarea::placeholder { color: #b0c4b8; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* TIME SLOTS */
+  .time-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.4rem; }
+  .time-slot {
+    border: 1.5px solid rgba(45,106,79,0.15);
+    border-radius: 10px;
+    padding: 0.55rem 0.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #6a8a78;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+  }
+  .time-slot:hover { border-color: var(--green-bright); color: var(--green-mid); }
+  .time-slot.selected { border-color: var(--green-mid); background: rgba(45,106,79,0.07); color: var(--green-deep); font-weight: 600; }
+  .time-slot.unavailable { opacity: 0.35; cursor: not-allowed; }
+
+  /* PHOTO UPLOAD */
+  .upload-zone {
+    border: 2px dashed rgba(45,106,79,0.25);
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(82,183,136,0.02);
+  }
+  .upload-zone:hover { border-color: var(--green-bright); background: rgba(82,183,136,0.05); }
+  .upload-zone .uz-icon { font-size: 2.5rem; margin-bottom: 0.6rem; }
+  .upload-zone .uz-title { font-size: 0.9rem; font-weight: 600; color: var(--green-deep); margin-bottom: 0.3rem; }
+  .upload-zone .uz-sub { font-size: 0.78rem; color: #aac4b4; }
+  .upload-zone input[type="file"] { display: none; }
+
+  .photo-previews { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem; }
+  .photo-preview {
+    width: 72px; height: 72px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #d4edda, #a8d5b5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    position: relative;
+    border: 1.5px solid rgba(45,106,79,0.1);
+  }
+  .photo-preview .remove {
+    position: absolute; top: -6px; right: -6px;
+    width: 18px; height: 18px;
+    background: #e05252; color: var(--white);
+    border-radius: 50%; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-weight: 700;
+  }
+
+  /* RECEIVER MODE TOGGLE */
+  .receiver-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.4rem;
+  }
+  .rtoggle-btn {
+    border: 2px solid rgba(45,106,79,0.15);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    background: var(--white);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #6a8a78;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .rtoggle-btn:hover { border-color: var(--green-bright); }
+  .rtoggle-btn.active { border-color: var(--green-mid); background: rgba(45,106,79,0.07); color: var(--green-deep); font-weight: 600; }
+
+  /* RECEIVER CARDS */
+  .receiver-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .receiver-card {
+    border: 2px solid rgba(45,106,79,0.12);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .receiver-card:hover { border-color: var(--green-bright); }
+  .receiver-card.selected { border-color: var(--green-mid); background: rgba(45,106,79,0.05); }
+  .rc-avatar {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .rc-avatar.g1 { background: rgba(82,183,136,0.15); }
+  .rc-avatar.g2 { background: rgba(139,111,71,0.12); }
+  .rc-avatar.g3 { background: rgba(59,130,246,0.1); }
+  .rc-info { flex: 1; }
+  .rc-name { font-size: 0.9rem; font-weight: 600; color: var(--green-deep); }
+  .rc-meta { font-size: 0.75rem; color: #8aaa95; margin-top: 0.15rem; }
+  .rc-right { text-align: right; }
+  .rc-dist { font-size: 0.8rem; font-weight: 600; color: var(--green-mid); }
+  .rc-rating { font-size: 0.72rem; color: #aac4b4; }
+  .rc-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(45,106,79,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .receiver-card.selected .rc-check { background: var(--green-mid); border-color: var(--green-mid); color: var(--white); }
+
+  .auto-assign-box {
+    background: rgba(82,183,136,0.06);
+    border: 1.5px solid rgba(82,183,136,0.2);
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    display: none;
+  }
+  .auto-assign-box.visible { display: block; }
+  .auto-assign-box .aa-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .auto-assign-box h4 { font-size: 0.95rem; font-weight: 600; color: var(--green-deep); margin-bottom: 0.3rem; }
+  .auto-assign-box p { font-size: 0.8rem; color: #8aaa95; line-height: 1.5; }
+
+  /* NAVIGATION BUTTONS */
+  .form-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.8rem;
+    padding-top: 1.2rem;
+    border-top: 1.5px solid rgba(45,106,79,0.08);
+  }
+  .btn-back-step {
+    background: transparent;
+    color: var(--green-mid);
+    border: 1.5px solid rgba(45,106,79,0.2);
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back-step:hover { border-color: var(--green-mid); background: rgba(45,106,79,0.04); }
+  .btn-next-step {
+    background: var(--green-deep);
+    color: var(--white);
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(26,58,42,0.2);
+  }
+  .btn-next-step:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+  /* ── SUMMARY SIDEBAR ── */
+  .summary-sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .summary-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.4rem;
+    border: 1.5px solid rgba(45,106,79,0.08);
+  }
+  .summary-card h3 { font-size: 0.88rem; font-weight: 600; color: var(--green-deep); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .summary-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+  .summary-item:last-child { margin-bottom: 0; }
+  .si-label { font-size: 0.8rem; color: #8aaa95; display: flex; align-items: center; gap: 0.4rem; }
+  .si-val { font-size: 0.85rem; font-weight: 600; color: var(--green-deep); }
+  .si-val.empty { color: #c0d4c8; font-weight: 400; font-style: italic; font-size: 0.8rem; }
+
+  .points-preview {
+    background: linear-gradient(135deg, var(--green-deep), #0d2018);
+    border-radius: 16px;
+    padding: 1.3rem;
+    text-align: center;
+  }
+  .pp-label { font-size: 0.72rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+  .pp-pts { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--white); }
+  .pp-sub { font-size: 0.75rem; color: var(--green-light); margin-top: 0.2rem; }
+
+  .tips-card { background: rgba(82,183,136,0.06); border: 1.5px solid rgba(82,183,136,0.18); border-radius: 16px; padding: 1.2rem; }
+  .tips-card h4 { font-size: 0.82rem; font-weight: 600; color: var(--green-mid); margin-bottom: 0.7rem; }
+  .tip-item { display: flex; gap: 0.6rem; margin-bottom: 0.55rem; font-size: 0.78rem; color: #5a7a68; line-height: 1.4; }
+  .tip-item:last-child { margin-bottom: 0; }
+
+  /* SUCCESS STATE */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,31,23,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .success-overlay.show { display: flex; }
+  .success-box {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .success-icon { font-size: 4rem; margin-bottom: 1rem; animation: spin 0.5s 0.3s ease both; }
+  .success-box h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--green-deep); margin-bottom: 0.5rem; }
+  .success-box p { font-size: 0.9rem; color: #6a8a78; line-height: 1.6; margin-bottom: 1.5rem; }
+  .success-pts { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(82,183,136,0.1); border: 1px solid rgba(82,183,136,0.25); border-radius: 2rem; padding: 0.5rem 1.2rem; font-size: 0.9rem; font-weight: 600; color: var(--green-mid); margin-bottom: 1.5rem; }
+  .success-actions { display: flex; gap: 0.8rem; justify-content: center; }
+  .btn-success-primary { background: var(--green-deep); color: var(--white); padding: 0.75rem 1.5rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600; border: none; cursor: pointer; transition: background 0.2s; }
+  .btn-success-primary:hover { background: var(--green-mid); }
+  .btn-success-sec { background: transparent; color: var(--green-mid); padding: 0.75rem 1.5rem; border-radius: 12px; font-size: 0.9rem; font-weight: 500; border: 1.5px solid rgba(45,106,79,0.2); cursor: pointer; transition: all 0.2s; }
+  .btn-success-sec:hover { border-color: var(--green-mid); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  @keyframes spin { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+
+  @media (max-width: 1100px) { .form-layout { grid-template-columns: 1fr; } .summary-sidebar { display: none; } }
+  @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; padding: 1.5rem; } .material-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="ecoloop.html" class="sidebar-logo">Eco<span>Loop</span></a>
+  <div class="sidebar-profile">
+    <div class="avatar">RS</div>
+    <div><div class="name">Riya Sharma</div><div class="role">Provider</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="ecoloop-profile.html"><span class="ni">📊</span> Dashboard</a>
+    <a class="nav-item active" href="#"><span class="ni">♻️</span> Recycling</a>
+    <a class="nav-item" href="#"><span class="ni">🛍️</span> Marketplace</a>
+    <a class="nav-item" href="#"><span class="ni">📦</span> My Orders</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="#"><span class="ni">👤</span> Profile</a>
+    <a class="nav-item" href="#"><span class="ni">🗺️</span> Nearby Receivers</a>
+    <a class="nav-item" href="#"><span class="ni">🔔</span> Notifications</a>
+    <a class="nav-item" href="#"><span class="ni">⚙️</span> Settings</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="eco-points-card">
+      <div class="ep-label">EcoPoints</div>
+      <div class="ep-num">1,240</div>
+      <div class="ep-sub">+240 this week 🌿</div>
+      <div class="ep-bar"><div class="ep-bar-fill"></div></div>
+      <div class="ep-next">760 pts to Silver tier</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="ecoloop-profile.html" class="back-btn">←</a>
+      <div>
+        <h1>New Recycling Request</h1>
+        <p>Schedule a pickup or drop-off in a few easy steps</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step-indicator-1">
+      <div class="step-num">1</div>
+      <div class="step-info"><div class="s-title">Materials</div><div class="s-sub">What are you recycling?</div></div>
+    </div>
+    <div class="step pending" id="step-indicator-2">
+      <div class="step-num">2</div>
+      <div class="step-info"><div class="s-title">Schedule</div><div class="s-sub">When & where?</div></div>
+    </div>
+    <div class="step pending" id="step-indicator-3">
+      <div class="step-num">3</div>
+      <div class="step-info"><div class="s-title">Receiver</div><div class="s-sub">Who collects it?</div></div>
+    </div>
+    <div class="step pending" id="step-indicator-4">
+      <div class="step-num">4</div>
+      <div class="step-info"><div class="s-title">Review</div><div class="s-sub">Confirm & submit</div></div>
+    </div>
+  </div>
+
+  <!-- FORM + SIDEBAR -->
+  <div class="form-layout">
+    <div>
+
+      <!-- STEP 1: MATERIALS -->
+      <div class="form-panel active" id="panel-1">
+        <div class="panel-title">What are you recycling?</div>
+        <div class="panel-sub">Select all material types that apply to your recycling batch.</div>
+
+        <div class="material-grid">
+          <button class="material-btn selected" onclick="toggleMaterial(this)">
+            <div class="mb-icon">🥤</div>
+            <div class="mb-label">Plastic</div>
+            <div class="mb-sub">Bottles, bags, containers</div>
+          </button>
+          <button class="material-btn" onclick="toggleMaterial(this)">
+            <div class="mb-icon">📰</div>
+            <div class="mb-label">Paper</div>
+            <div class="mb-sub">Newspaper, cardboard</div>
+          </button>
+          <button class="material-btn" onclick="toggleMaterial(this)">
+            <div class="mb-icon">🔩</div>
+            <div class="mb-label">Metal</div>
+            <div class="mb-sub">Cans, scrap, foil</div>
+          </button>
+          <button class="material-btn" onclick="toggleMaterial(this)">
+            <div class="mb-icon">🍾</div>
+            <div class="mb-label">Glass</div>
+            <div class="mb-sub">Bottles, jars</div>
+          </button>
+          <button class="material-btn" onclick="toggleMaterial(this)">
+            <div class="mb-icon">💻</div>
+            <div class="mb-label">E-Waste</div>
+            <div class="mb-sub">Electronics, batteries</div>
+          </button>
+          <button class="material-btn" onclick="toggleMaterial(this)">
+            <div class="mb-icon">🌿</div>
+            <div class="mb-label">Organic</div>
+            <div class="mb-sub">Food waste, compost</div>
+          </button>
+        </div>
+
+        <div class="weight-section">
+          <div class="panel-title" style="font-size:1rem; margin-bottom:0.3rem;">Estimated Weight</div>
+          <div class="panel-sub" style="margin-bottom:0.8rem;">Drag to set an approximate weight in kg.</div>
+          <div class="weight-display">
+            <div class="weight-num" id="weight-display">10</div>
+            <div class="weight-unit">kg</div>
+          </div>
+          <input type="range" min="1" max="100" value="10" id="weight-slider" oninput="updateWeight(this.value)"/>
+          <div class="weight-labels"><span>1 kg</span><span>25 kg</span><span>50 kg</span><span>100 kg</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>Special Instructions (optional)</label>
+          <div class="input-wrap">
+            <span class="icon">📝</span>
+            <textarea placeholder="E.g. Items are bagged and ready at the gate. Call before arrival." id="instructions-input"></textarea>
+          </div>
+        </div>
+
+        <div class="form-nav">
+          <span></span>
+          <button class="btn-next-step" onclick="goToStep(2)">Next: Schedule →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: SCHEDULE -->
+      <div class="form-panel" id="panel-2">
+        <div class="panel-title">When & Where?</div>
+        <div class="panel-sub">Choose a pickup date, time slot, and confirm your address.</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pickup Date</label>
+            <div class="input-wrap">
+              <span class="icon">📅</span>
+              <input type="date" id="pickup-date"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Pickup Address</label>
+            <div class="input-wrap">
+              <span class="icon">📍</span>
+              <input type="text" placeholder="Flat 4B, Green Residency, Mumbai" id="pickup-address"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Preferred Time Slot</label>
+          <div class="time-slots">
+            <div class="time-slot unavailable">7–9 AM</div>
+            <div class="time-slot selected" onclick="selectSlot(this)">9–11 AM</div>
+            <div class="time-slot" onclick="selectSlot(this)">11 AM–1 PM</div>
+            <div class="time-slot" onclick="selectSlot(this)">1–3 PM</div>
+            <div class="time-slot" onclick="selectSlot(this)">3–5 PM</div>
+            <div class="time-slot unavailable">5–7 PM</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1.2rem;">
+          <label>Upload Photos of Waste</label>
+          <div class="upload-zone" onclick="document.getElementById('photo-input').click()">
+            <div class="uz-icon">📷</div>
+            <div class="uz-title">Click to upload photos</div>
+            <div class="uz-sub">JPG, PNG up to 5MB each · Max 4 photos</div>
+            <input type="file" id="photo-input" multiple accept="image/*" onchange="handlePhotos(this)"/>
+          </div>
+          <div class="photo-previews" id="photo-previews">
+            <div class="photo-preview">🥤<div class="remove" onclick="removePhoto(this)">✕</div></div>
+          </div>
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back-step" onclick="goToStep(1)">← Back</button>
+          <button class="btn-next-step" onclick="goToStep(3)">Next: Choose Receiver →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: RECEIVER -->
+      <div class="form-panel" id="panel-3">
+        <div class="panel-title">Who Collects It?</div>
+        <div class="panel-sub">Choose a receiver yourself or let EcoLoop auto-assign the nearest one.</div>
+
+        <div class="receiver-toggle">
+          <button class="rtoggle-btn active" id="btn-manual" onclick="switchReceiverMode('manual')">🔍 Choose Manually</button>
+          <button class="rtoggle-btn" id="btn-auto" onclick="switchReceiverMode('auto')">⚡ Auto-Assign</button>
+        </div>
+
+        <!-- Manual list -->
+        <div id="receiver-manual">
+          <div class="receiver-list">
+            <div class="receiver-card selected" onclick="selectReceiver(this)">
+              <div class="rc-avatar g1">♻️</div>
+              <div class="rc-info">
+                <div class="rc-name">GreenCollect Mumbai</div>
+                <div class="rc-meta">Accepts: Plastic, Paper, Metal · Verified ✓</div>
+              </div>
+              <div class="rc-right">
+                <div class="rc-dist">1.2 km</div>
+                <div class="rc-rating">⭐ 4.9 · 320 pickups</div>
+              </div>
+              <div class="rc-check">✓</div>
+            </div>
+            <div class="receiver-card" onclick="selectReceiver(this)">
+              <div class="rc-avatar g2">🏭</div>
+              <div class="rc-info">
+                <div class="rc-name">EcoRecycle Co.</div>
+                <div class="rc-meta">Accepts: Glass, E-Waste, Organic · Verified ✓</div>
+              </div>
+              <div class="rc-right">
+                <div class="rc-dist">2.8 km</div>
+                <div class="rc-rating">⭐ 4.7 · 180 pickups</div>
+              </div>
+              <div class="rc-check"></div>
+            </div>
+            <div class="receiver-card" onclick="selectReceiver(this)">
+              <div class="rc-avatar g3">🌿</div>
+              <div class="rc-info">
+                <div class="rc-name">PureEarth Recyclers</div>
+                <div class="rc-meta">Accepts: All types · Verified ✓</div>
+              </div>
+              <div class="rc-right">
+                <div class="rc-dist">4.1 km</div>
+                <div class="rc-rating">⭐ 4.8 · 540 pickups</div>
+              </div>
+              <div class="rc-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto assign -->
+        <div class="auto-assign-box" id="receiver-auto">
+          <div class="aa-icon">⚡</div>
+          <h4>Auto-Assignment Active</h4>
+          <p>EcoLoop will match your request to the nearest available, highest-rated receiver based on your material type, weight, and location.</p>
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back-step" onclick="goToStep(2)">← Back</button>
+          <button class="btn-next-step" onclick="goToStep(4)">Next: Review →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: REVIEW -->
+      <div class="form-panel" id="panel-4">
+        <div class="panel-title">Review & Submit</div>
+        <div class="panel-sub">Double-check your request before submitting.</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.4rem;">
+          <div style="background:#f8f9f5; border-radius:14px; padding:1.1rem;">
+            <div style="font-size:0.72rem; color:#aac4b4; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.6rem;">Materials</div>
+            <div style="font-size:0.9rem; font-weight:600; color:var(--green-deep);">🥤 Plastic</div>
+            <div style="font-size:0.82rem; color:#8aaa95; margin-top:0.3rem;">~10 kg estimated</div>
+          </div>
+          <div style="background:#f8f9f5; border-radius:14px; padding:1.1rem;">
+            <div style="font-size:0.72rem; color:#aac4b4; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.6rem;">Schedule</div>
+            <div style="font-size:0.9rem; font-weight:600; color:var(--green-deep);" id="review-date">—</div>
+            <div style="font-size:0.82rem; color:#8aaa95; margin-top:0.3rem;">9–11 AM slot</div>
+          </div>
+          <div style="background:#f8f9f5; border-radius:14px; padding:1.1rem;">
+            <div style="font-size:0.72rem; color:#aac4b4; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.6rem;">Receiver</div>
+            <div style="font-size:0.9rem; font-weight:600; color:var(--green-deep);">GreenCollect Mumbai</div>
+            <div style="font-size:0.82rem; color:#8aaa95; margin-top:0.3rem;">1.2 km away · ⭐ 4.9</div>
+          </div>
+          <div style="background:#f8f9f5; border-radius:14px; padding:1.1rem;">
+            <div style="font-size:0.72rem; color:#aac4b4; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.6rem;">EcoPoints</div>
+            <div style="font-size:0.9rem; font-weight:600; color:var(--green-mid);">+80 pts estimated</div>
+            <div style="font-size:0.82rem; color:#8aaa95; margin-top:0.3rem;">After pickup confirmed</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(82,183,136,0.06); border:1.5px solid rgba(82,183,136,0.2); border-radius:14px; padding:1rem; font-size:0.82rem; color:#5a7a68; line-height:1.6; margin-bottom:1.4rem;">
+          ✅ By submitting, you agree to have your recyclables ready at the specified address during the time slot. EcoPoints will be credited after the receiver confirms the pickup.
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back-step" onclick="goToStep(3)">← Back</button>
+          <button class="btn-next-step" onclick="submitRequest()" style="background:var(--green-bright); color:var(--green-deep);">🌿 Submit Request</button>
+        </div>
+      </div>
+
+    </div><!-- end form col -->
+
+    <!-- SUMMARY SIDEBAR -->
+    <div class="summary-sidebar">
+      <div class="summary-card">
+        <h3>Request Summary</h3>
+        <div class="summary-item">
+          <span class="si-label">♻️ Materials</span>
+          <span class="si-val" id="sum-material">Plastic</span>
+        </div>
+        <div class="summary-item">
+          <span class="si-label">⚖️ Weight</span>
+          <span class="si-val" id="sum-weight">~10 kg</span>
+        </div>
+        <div class="summary-item">
+          <span class="si-label">📅 Date</span>
+          <span class="si-val empty" id="sum-date">Not set</span>
+        </div>
+        <div class="summary-item">
+          <span class="si-label">🕐 Time</span>
+          <span class="si-val" id="sum-time">9–11 AM</span>
+        </div>
+        <div class="summary-item">
+          <span class="si-label">🏭 Receiver</span>
+          <span class="si-val" id="sum-receiver">GreenCollect</span>
+        </div>
+      </div>
+
+      <div class="points-preview">
+        <div class="pp-label">Estimated EcoPoints</div>
+        <div class="pp-pts" id="sum-points">+80</div>
+        <div class="pp-sub">Credited after pickup ✓</div>
+      </div>
+
+      <div class="tips-card">
+        <h4>💡 Tips for faster pickup</h4>
+        <div class="tip-item">✅ Sort materials into separate bags before pickup</div>
+        <div class="tip-item">✅ Rinse plastic and glass before handing over</div>
+        <div class="tip-item">✅ Keep items accessible — ground floor preferred</div>
+        <div class="tip-item">✅ Add a photo for quicker receiver matching</div>
+      </div>
+    </div>
+
+  </div><!-- end form-layout -->
+</main>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-icon">♻️</div>
+    <h2>Request Submitted!</h2>
+    <p>Your recycling pickup request has been sent. GreenCollect Mumbai will confirm within 2 hours.</p>
+    <div class="success-pts">🌿 +80 EcoPoints pending</div>
+    <div class="success-actions">
+      <button class="btn-success-primary" onclick="window.location.href='ecoloop-profile.html'">Go to Dashboard</button>
+      <button class="btn-success-sec" onclick="resetForm()">New Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+
+  function goToStep(step) {
+    // hide current panel
+    document.getElementById('panel-' + currentStep).classList.remove('active');
+    // update indicators
+    const prev = document.getElementById('step-indicator-' + currentStep);
+    prev.classList.remove('active');
+    prev.classList.add('done');
+    if (step < currentStep) {
+      // going back
+      for (let i = step; i <= currentStep; i++) {
+        const ind = document.getElementById('step-indicator-' + i);
+        ind.classList.remove('done', 'active');
+        ind.classList.add('pending');
+      }
+      document.getElementById('step-indicator-' + step).classList.remove('pending');
+      document.getElementById('step-indicator-' + step).classList.add('active');
+    }
+    currentStep = step;
+    document.getElementById('panel-' + step).classList.add('active');
+    document.getElementById('step-indicator-' + step).classList.remove('pending');
+    document.getElementById('step-indicator-' + step).classList.add('active');
+
+    // update review date
+    const dateVal = document.getElementById('pickup-date').value;
+    if (dateVal) {
+      const d = new Date(dateVal);
+      document.getElementById('review-date').textContent = d.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('sum-date').textContent = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+      document.getElementById('sum-date').classList.remove('empty');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleMaterial(btn) {
+    btn.classList.toggle('selected');
+    updateSummary();
+  }
+
+  function updateWeight(val) {
+    document.getElementById('weight-display').textContent = val;
+    document.getElementById('sum-weight').textContent = '~' + val + ' kg';
+    // estimate points: 8 pts per kg
+    const pts = Math.round(val * 8);
+    document.getElementById('sum-points').textContent = '+' + pts;
+    // update slider gradient
+    const pct = ((val - 1) / 99) * 100;
+    document.getElementById('weight-slider').style.background =
+      `linear-gradient(90deg, var(--green-bright) 0%, var(--green-bright) ${pct}%, #e0e8e4 ${pct}%)`;
+  }
+
+  function selectSlot(el) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('sum-time').textContent = el.textContent;
+  }
+
+  function selectReceiver(card) {
+    document.querySelectorAll('.receiver-card').forEach(c => { c.classList.remove('selected'); c.querySelector('.rc-check').textContent = ''; });
+    card.classList.add('selected');
+    card.querySelector('.rc-check').textContent = '✓';
+    const name = card.querySelector('.rc-name').textContent;
+    document.getElementById('sum-receiver').textContent = name.split(' ').slice(0,2).join(' ');
+  }
+
+  function switchReceiverMode(mode) {
+    if (mode === 'manual') {
+      document.getElementById('btn-manual').classList.add('active');
+      document.getElementById('btn-auto').classList.remove('active');
+      document.getElementById('receiver-manual').style.display = 'block';
+      document.getElementById('receiver-auto').classList.remove('visible');
+      document.getElementById('sum-receiver').textContent = 'GreenCollect';
+    } else {
+      document.getElementById('btn-auto').classList.add('active');
+      document.getElementById('btn-manual').classList.remove('active');
+      document.getElementById('receiver-manual').style.display = 'none';
+      document.getElementById('receiver-auto').classList.add('visible');
+      document.getElementById('sum-receiver').textContent = 'Auto-assign';
+    }
+  }
+
+  function handlePhotos(input) {
+    const previews = document.getElementById('photo-previews');
+    const emojis = ['📦','🥤','📰','🔩'];
+    Array.from(input.files).forEach((f, i) => {
+      const div = document.createElement('div');
+      div.className = 'photo-preview';
+      div.innerHTML = emojis[i % emojis.length] + '<div class="remove" onclick="removePhoto(this)">✕</div>';
+      previews.appendChild(div);
+    });
+  }
+
+  function removePhoto(btn) { btn.parentElement.remove(); }
+
+  function updateSummary() {
+    const selected = [...document.querySelectorAll('.material-btn.selected')].map(b => b.querySelector('.mb-label').textContent);
+    document.getElementById('sum-material').textContent = selected.length ? selected.join(', ') : '—';
+  }
+
+  function submitRequest() {
+    document.getElementById('success-overlay').classList.add('show');
+  }
+
+  function resetForm() {
+    document.getElementById('success-overlay').classList.remove('show');
+    goToStep(1);
+    for (let i = 2; i <= 4; i++) {
+      const ind = document.getElementById('step-indicator-' + i);
+      ind.classList.remove('done', 'active');
+      ind.classList.add('pending');
+    }
+  }
+
+  // Set min date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('pickup-date').min = today;
+  document.getElementById('pickup-date').value = today;
+  const d = new Date();
+  document.getElementById('sum-date').textContent = d.toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+  document.getElementById('sum-date').classList.remove('empty');
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  const app = initializeApp({apiKey:"AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",authDomain:"ecoloop-59fe5.firebaseapp.com",projectId:"ecoloop-59fe5",storageBucket:"ecoloop-59fe5.firebasestorage.app",messagingSenderId:"1035537327435",appId:"1:1035537327435:web:674f6ea8c807d82b73b4ce"});
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, user => { if (!user) window.location.href = "ecoloop-login.html"; });
+</script>
+</body>
+</html>

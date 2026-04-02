@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --green-deep:#1a3a2a; --green-mid:#2d6a4f; --green-bright:#52b788; --green-light:#b7e4c7; --cream:#f4f1e8; --earth:#8b6f47; --white:#ffffff; --text-dark:#0f1f17; --error:#e05252; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--green-deep); min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+  .left-panel { background:linear-gradient(160deg,#1a3a2a 0%,#0d2018 100%); display:flex; flex-direction:column; justify-content:space-between; padding:3rem; position:relative; overflow:hidden; }
+  .left-panel::before { content:''; position:absolute; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle,rgba(82,183,136,0.15) 0%,transparent 65%); top:-100px; left:-100px; }
+  .logo { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; color:var(--white); text-decoration:none; z-index:1; }
+  .logo span { color:var(--green-bright); }
+  .left-content { z-index:1; }
+  .left-content h1 { font-family:'Playfair Display',serif; font-size:3rem; font-weight:900; color:var(--white); line-height:1.1; letter-spacing:-0.03em; margin-bottom:1.2rem; }
+  .left-content h1 em { color:var(--green-bright); font-style:italic; }
+  .left-content p { color:rgba(255,255,255,0.55); font-size:1rem; line-height:1.7; max-width:340px; }
+  .left-badges { display:flex; flex-direction:column; gap:0.9rem; margin-top:2.5rem; z-index:1; }
+  .badge { display:flex; align-items:center; gap:0.9rem; background:rgba(255,255,255,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:14px; padding:0.9rem 1.1rem; }
+  .badge-icon { font-size:1.4rem; }
+  .badge-text strong { display:block; font-size:0.88rem; font-weight:600; color:var(--white); }
+  .badge-text span { font-size:0.78rem; color:rgba(255,255,255,0.45); }
+  .left-footer { z-index:1; }
+  .left-footer p { font-size:0.78rem; color:rgba(255,255,255,0.25); }
+  .right-panel { background:var(--cream); display:flex; align-items:center; justify-content:center; padding:3rem; }
+  .form-box { width:100%; max-width:420px; animation:fadeUp 0.5s ease both; }
+  .form-header { margin-bottom:2.2rem; }
+  .form-header h2 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--green-deep); letter-spacing:-0.02em; margin-bottom:0.4rem; }
+  .form-header p { font-size:0.9rem; color:#6a8a78; }
+  .form-header p a { color:var(--green-mid); font-weight:500; text-decoration:none; }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label { display:block; font-size:0.82rem; font-weight:500; color:var(--green-deep); letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.5rem; }
+  .input-wrap { position:relative; }
+  .input-wrap .icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); font-size:1rem; pointer-events:none; }
+  input[type="email"], input[type="password"] { width:100%; padding:0.85rem 1rem 0.85rem 2.8rem; border:1.5px solid rgba(45,106,79,0.2); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.95rem; background:var(--white); color:var(--text-dark); outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+  input:focus { border-color:var(--green-bright); box-shadow:0 0 0 3px rgba(82,183,136,0.12); }
+  input::placeholder { color:#b0c4b8; }
+  .forgot { text-align:right; margin-top:-0.6rem; margin-bottom:1rem; }
+  .forgot a { font-size:0.82rem; color:var(--green-mid); text-decoration:none; cursor:pointer; }
+  .msg { display:none; padding:0.75rem 1rem; border-radius:10px; font-size:0.85rem; margin-bottom:1rem; }
+  .msg.error { background:rgba(224,82,82,0.1); border:1px solid rgba(224,82,82,0.25); color:var(--error); }
+  .msg.success { background:rgba(82,183,136,0.1); border:1px solid rgba(82,183,136,0.25); color:var(--green-mid); }
+  .msg.show { display:block; animation:fadeUp 0.3s ease; }
+  .btn-submit { width:100%; padding:1rem; background:var(--green-deep); color:var(--white); border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; transition:background 0.2s,transform 0.15s; box-shadow:0 4px 18px rgba(26,58,42,0.2); display:flex; align-items:center; justify-content:center; gap:0.6rem; }
+  .btn-submit:hover { background:var(--green-mid); transform:translateY(-1px); }
+  .btn-submit:disabled { opacity:0.65; cursor:not-allowed; transform:none; }
+  .spinner { width:18px; height:18px; border:2px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+  .btn-submit.loading .spinner { display:block; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .signup-link { text-align:center; font-size:0.88rem; color:#6a8a78; margin-top:1.5rem; }
+  .signup-link a { color:var(--green-mid); font-weight:600; text-decoration:none; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @media(max-width:768px) { body{grid-template-columns:1fr;} .left-panel{display:none;} .right-panel{padding:2rem 1.5rem;} }
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <a href="ecoloop.html" class="logo">Eco<span>Loop</span></a>
+  <div class="left-content">
+    <h1>Welcome<br>back to the<br><em>Loop.</em></h1>
+    <p>Log in to manage your recycling, track your eco-impact, and shop sustainable products.</p>
+    <div class="left-badges">
+      <div class="badge"><div class="badge-icon">♻️</div><div class="badge-text"><strong>Smart Recycling</strong><span>Connect with providers & receivers near you</span></div></div>
+      <div class="badge"><div class="badge-icon">🌿</div><div class="badge-text"><strong>Earn EcoPoints</strong><span>Get rewarded for every green action</span></div></div>
+      <div class="badge"><div class="badge-icon">🛍️</div><div class="badge-text"><strong>Eco Marketplace</strong><span>Shop 350+ certified sustainable products</span></div></div>
+    </div>
+  </div>
+  <div class="left-footer"><p>© 2025 EcoLoop. All rights reserved.</p></div>
+</div>
+
+<div class="right-panel">
+  <div class="form-box">
+    <div class="form-header">
+      <h2>Sign in</h2>
+      <p>Don't have an account? <a href="ecoloop-signup.html">Create one →</a></p>
+    </div>
+    <div class="msg error" id="error-msg"></div>
+    <div class="msg success" id="success-msg"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <div class="input-wrap"><span class="icon">✉️</span><input type="email" id="email" placeholder="you@example.com"/></div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="password" placeholder="Enter your password"/></div>
+    </div>
+    <div class="forgot"><a onclick="resetPassword()">Forgot password?</a></div>
+    <button class="btn-submit" id="login-btn" onclick="handleLogin()">
+      <div class="spinner"></div>
+      <span class="btn-text">Sign In to EcoLoop</span>
+    </button>
+    <div class="signup-link">New to EcoLoop? <a href="ecoloop-signup.html">Create a free account</a></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",
+    authDomain: "ecoloop-59fe5.firebaseapp.com",
+    projectId: "ecoloop-59fe5",
+    storageBucket: "ecoloop-59fe5.firebasestorage.app",
+    messagingSenderId: "1035537327435",
+    appId: "1:1035537327435:web:674f6ea8c807d82b73b4ce"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Auto-redirect if already logged in
+  onAuthStateChanged(auth, (user) => {
+    if (user) window.location.href = 'ecoloop-profile.html';
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg; el.classList.add('show');
+    document.getElementById('success-msg').classList.remove('show');
+  }
+  function showSuccess(msg) {
+    const el = document.getElementById('success-msg');
+    el.textContent = msg; el.classList.add('show');
+    document.getElementById('error-msg').classList.remove('show');
+  }
+  function setLoading(on) {
+    const btn = document.getElementById('login-btn');
+    btn.disabled = on; btn.classList.toggle('loading', on);
+    btn.querySelector('.btn-text').textContent = on ? 'Signing in...' : 'Sign In to EcoLoop';
+  }
+
+  window.handleLogin = async function() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) { showError('Please fill in all fields.'); return; }
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showSuccess('✅ Login successful! Redirecting...');
+      setTimeout(() => window.location.href = 'ecoloop-profile.html', 1000);
+    } catch (err) {
+      const msgs = {
+        'auth/user-not-found': '❌ No account found with this email.',
+        'auth/wrong-password': '❌ Incorrect password.',
+        'auth/invalid-email': '❌ Invalid email address.',
+        'auth/too-many-requests': '❌ Too many attempts. Try again later.',
+        'auth/invalid-credential': '❌ Invalid email or password.'
+      };
+      showError(msgs[err.code] || '❌ Something went wrong. Please try again.');
+    } finally { setLoading(false); }
+  };
+
+  window.resetPassword = async function() {
+    const email = document.getElementById('email').value.trim();
+    if (!email) { showError('Enter your email above first.'); return; }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showSuccess('✅ Password reset email sent! Check your inbox.');
+    } catch { showError('❌ Could not send reset email.'); }
+  };
+
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.handleLogin();
+  });
+</script>
+</body>
+</html>

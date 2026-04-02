@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Product Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --green-deep:#1a3a2a; --green-mid:#2d6a4f; --green-bright:#52b788; --green-light:#b7e4c7; --cream:#f4f1e8; --earth:#8b6f47; --earth-light:#d4a96a; --white:#ffffff; --text-dark:#0f1f17; --sidebar-w:260px; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:#eef0eb; color:var(--text-dark); display:flex; min-height:100vh; }
+  .sidebar { width:var(--sidebar-w); background:var(--green-deep); display:flex; flex-direction:column; padding:2rem 1.5rem; position:fixed; top:0; left:0; bottom:0; z-index:10; overflow-y:auto; }
+  .sidebar-logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; color:var(--white); text-decoration:none; margin-bottom:2.5rem; display:block; }
+  .sidebar-logo span { color:var(--green-bright); }
+  .sidebar-profile { display:flex; align-items:center; gap:0.9rem; background:rgba(255,255,255,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:14px; padding:0.9rem 1rem; margin-bottom:2rem; }
+  .avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--green-bright),var(--green-mid)); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:var(--white); flex-shrink:0; }
+  .sidebar-profile .name { font-size:0.9rem; font-weight:600; color:var(--white); }
+  .sidebar-profile .role { font-size:0.72rem; color:var(--green-bright); background:rgba(82,183,136,0.15); padding:0.15rem 0.5rem; border-radius:1rem; display:inline-block; margin-top:0.15rem; }
+  .nav-section { margin-bottom:1.5rem; }
+  .nav-section-label { font-size:0.68rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.5rem; padding-left:0.5rem; }
+  .nav-item { display:flex; align-items:center; gap:0.8rem; padding:0.7rem 0.8rem; border-radius:10px; color:rgba(255,255,255,0.55); font-size:0.88rem; font-weight:500; cursor:pointer; transition:all 0.2s; text-decoration:none; margin-bottom:0.2rem; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:var(--white); }
+  .nav-item.active { background:rgba(82,183,136,0.18); color:var(--white); }
+  .nav-item .ni { font-size:1rem; }
+  .sidebar-bottom { margin-top:auto; }
+  .eco-points-card { background:linear-gradient(135deg,var(--green-mid),#1a4a32); border-radius:14px; padding:1.2rem; text-align:center; border:1px solid rgba(82,183,136,0.25); }
+  .ep-label { font-size:0.72rem; color:rgba(255,255,255,0.6); letter-spacing:0.08em; text-transform:uppercase; }
+  .ep-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--white); line-height:1.1; }
+  .ep-sub { font-size:0.75rem; color:var(--green-light); margin-top:0.2rem; }
+  .ep-bar { background:rgba(255,255,255,0.15); border-radius:1rem; height:5px; margin:0.8rem 0 0.5rem; }
+  .ep-bar-fill { height:100%; width:62%; background:var(--green-bright); border-radius:1rem; }
+  .ep-next { font-size:0.72rem; color:rgba(255,255,255,0.45); }
+
+  .main { margin-left:var(--sidebar-w); flex:1; padding:2.5rem; }
+
+  .breadcrumb { display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:#8aaa95; margin-bottom:1.5rem; }
+  .breadcrumb a { color:var(--green-mid); text-decoration:none; }
+  .breadcrumb a:hover { text-decoration:underline; }
+
+  /* PRODUCT LAYOUT */
+  .product-layout { display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; margin-bottom:3rem; }
+
+  /* IMAGE SECTION */
+  .product-images { }
+  .main-img { height:320px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:7rem; background:linear-gradient(135deg,#d4edda,#a8d5b5); margin-bottom:1rem; border:1.5px solid rgba(45,106,79,0.08); }
+  .thumb-row { display:flex; gap:0.7rem; }
+  .thumb { width:72px; height:72px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; cursor:pointer; border:2px solid transparent; transition:border-color 0.2s; }
+  .thumb:hover { border-color:var(--green-bright); }
+  .thumb.active { border-color:var(--green-mid); }
+  .thumb.t1 { background:linear-gradient(135deg,#d4edda,#a8d5b5); }
+  .thumb.t2 { background:linear-gradient(135deg,#f0fdf4,#bbf7d0); }
+  .thumb.t3 { background:linear-gradient(135deg,#ecfdf5,#6ee7b7); }
+
+  /* INFO SECTION */
+  .product-info { }
+  .p-cat-tag { font-size:0.72rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--green-bright); margin-bottom:0.5rem; }
+  .p-title { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--green-deep); letter-spacing:-0.02em; line-height:1.2; margin-bottom:0.8rem; }
+  .p-rating-row { display:flex; align-items:center; gap:0.8rem; margin-bottom:1rem; }
+  .stars { color:#f59e0b; font-size:1rem; }
+  .rating-num { font-size:0.9rem; font-weight:600; color:var(--green-deep); }
+  .rating-count { font-size:0.82rem; color:#8aaa95; }
+  .verified-badge { font-size:0.72rem; background:rgba(82,183,136,0.1); color:var(--green-mid); padding:0.2rem 0.6rem; border-radius:1rem; font-weight:500; }
+
+  .price-row { display:flex; align-items:baseline; gap:1rem; margin-bottom:1rem; }
+  .p-price { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--earth); }
+  .p-mrp { font-size:1rem; color:#aac4b4; text-decoration:line-through; }
+  .p-discount { font-size:0.82rem; background:rgba(82,183,136,0.12); color:var(--green-mid); padding:0.2rem 0.6rem; border-radius:1rem; font-weight:600; }
+
+  .pts-row { display:flex; align-items:center; gap:0.6rem; background:rgba(82,183,136,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:12px; padding:0.7rem 1rem; margin-bottom:1.2rem; font-size:0.85rem; color:#5a7a68; }
+  .pts-row strong { color:var(--green-mid); }
+
+  .p-desc { font-size:0.9rem; color:#5a7a68; line-height:1.75; margin-bottom:1.5rem; }
+
+  .eco-tags { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .eco-tag { font-size:0.75rem; background:rgba(26,58,42,0.06); color:var(--green-deep); padding:0.3rem 0.8rem; border-radius:2rem; font-weight:500; border:1px solid rgba(45,106,79,0.12); }
+
+  .qty-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.2rem; }
+  .qty-label { font-size:0.82rem; font-weight:500; color:var(--green-deep); text-transform:uppercase; letter-spacing:0.06em; }
+  .qty-ctrl { display:flex; align-items:center; gap:0; border:1.5px solid rgba(45,106,79,0.2); border-radius:10px; overflow:hidden; }
+  .qty-btn { width:36px; height:36px; border:none; background:var(--white); cursor:pointer; font-size:1.1rem; font-weight:600; color:var(--green-mid); transition:background 0.2s; }
+  .qty-btn:hover { background:rgba(82,183,136,0.08); }
+  .qty-val { width:40px; text-align:center; font-size:0.95rem; font-weight:600; color:var(--green-deep); background:var(--white); border:none; outline:none; }
+
+  .action-row { display:flex; gap:0.8rem; margin-bottom:1.5rem; }
+  .btn-add-cart { flex:1; background:var(--green-deep); color:var(--white); border:none; padding:0.9rem 1.5rem; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+  .btn-add-cart:hover { background:var(--green-mid); transform:translateY(-1px); }
+  .btn-wishlist { width:48px; height:48px; border-radius:12px; border:1.5px solid rgba(45,106,79,0.2); background:var(--white); cursor:pointer; font-size:1.2rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+  .btn-wishlist:hover { border-color:var(--green-bright); }
+
+  .delivery-info { display:flex; flex-direction:column; gap:0.6rem; }
+  .di-item { display:flex; align-items:center; gap:0.7rem; font-size:0.82rem; color:#5a7a68; }
+  .di-icon { font-size:1rem; }
+
+  /* TABS */
+  .tabs-section { background:var(--white); border-radius:20px; border:1.5px solid rgba(45,106,79,0.08); overflow:hidden; margin-bottom:2rem; }
+  .tabs-header { display:flex; border-bottom:1.5px solid rgba(45,106,79,0.08); }
+  .tab-btn { flex:1; padding:1rem; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:500; border:none; background:transparent; cursor:pointer; color:#8aaa95; transition:all 0.2s; border-bottom:2px solid transparent; margin-bottom:-2px; }
+  .tab-btn.active { color:var(--green-deep); border-bottom-color:var(--green-mid); font-weight:600; }
+  .tab-content { padding:1.5rem; display:none; }
+  .tab-content.active { display:block; }
+
+  /* DETAILS TAB */
+  .details-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+  .detail-item { background:#f8f9f5; border-radius:12px; padding:0.9rem 1rem; }
+  .di-label { font-size:0.72rem; color:#aac4b4; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem; }
+  .di-val { font-size:0.88rem; font-weight:600; color:var(--green-deep); }
+
+  /* REVIEWS TAB */
+  .rating-summary { display:flex; gap:2rem; align-items:center; margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1.5px solid rgba(45,106,79,0.08); }
+  .avg-score { text-align:center; }
+  .avg-num { font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:700; color:var(--green-deep); line-height:1; }
+  .avg-stars { color:#f59e0b; font-size:1.2rem; }
+  .avg-total { font-size:0.78rem; color:#8aaa95; margin-top:0.2rem; }
+  .rating-bars { flex:1; display:flex; flex-direction:column; gap:0.4rem; }
+  .rb-row { display:flex; align-items:center; gap:0.7rem; font-size:0.78rem; }
+  .rb-label { width:20px; color:#8aaa95; text-align:right; }
+  .rb-bar { flex:1; background:#eef0eb; border-radius:1rem; height:6px; overflow:hidden; }
+  .rb-fill { height:100%; background:linear-gradient(90deg,var(--green-mid),var(--green-bright)); border-radius:1rem; }
+  .rb-count { width:24px; color:#8aaa95; }
+
+  .review-list { display:flex; flex-direction:column; gap:1.2rem; }
+  .review-card { padding:1.1rem; background:#f8f9f5; border-radius:14px; }
+  .rv-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+  .rv-name { font-size:0.88rem; font-weight:600; color:var(--green-deep); }
+  .rv-date { font-size:0.75rem; color:#aac4b4; }
+  .rv-stars { color:#f59e0b; font-size:0.88rem; margin-bottom:0.4rem; }
+  .rv-text { font-size:0.85rem; color:#5a7a68; line-height:1.6; }
+  .rv-tag { display:inline-block; font-size:0.68rem; background:rgba(82,183,136,0.1); color:var(--green-mid); padding:0.15rem 0.5rem; border-radius:1rem; margin-top:0.5rem; font-weight:500; }
+
+  .toast { position:fixed; bottom:2rem; right:2rem; background:var(--green-deep); color:var(--white); padding:0.8rem 1.4rem; border-radius:12px; font-size:0.88rem; font-weight:500; box-shadow:0 8px 24px rgba(26,58,42,0.25); transform:translateY(80px); opacity:0; transition:all 0.3s; z-index:200; }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:900px) { .product-layout{grid-template-columns:1fr;} }
+  @media(max-width:768px) { .sidebar{display:none;} .main{margin-left:0;padding:1.5rem;} }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="ecoloop.html" class="sidebar-logo">Eco<span>Loop</span></a>
+  <div class="sidebar-profile">
+    <div class="avatar">RS</div>
+    <div><div class="name">Riya Sharma</div><div class="role">Provider</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="ecoloop-profile.html"><span class="ni">📊</span> Dashboard</a>
+    <a class="nav-item" href="ecoloop-request.html"><span class="ni">♻️</span> Recycling</a>
+    <a class="nav-item active" href="ecoloop-marketplace.html"><span class="ni">🛍️</span> Marketplace</a>
+    <a class="nav-item" href="ecoloop-cart.html"><span class="ni">📦</span> My Orders</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="#"><span class="ni">👤</span> Profile</a>
+    <a class="nav-item" href="#"><span class="ni">🗺️</span> Nearby Receivers</a>
+    <a class="nav-item" href="#"><span class="ni">🔔</span> Notifications</a>
+    <a class="nav-item" href="#"><span class="ni">⚙️</span> Settings</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="eco-points-card">
+      <div class="ep-label">EcoPoints</div>
+      <div class="ep-num">1,240</div>
+      <div class="ep-sub">+240 this week 🌿</div>
+      <div class="ep-bar"><div class="ep-bar-fill"></div></div>
+      <div class="ep-next">760 pts to Silver tier</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="breadcrumb">
+    <a href="ecoloop-marketplace.html">Marketplace</a> › <span>Bamboo</span> › <span>Bamboo Toothbrush Set</span>
+  </div>
+
+  <div class="product-layout">
+    <!-- IMAGES -->
+    <div class="product-images">
+      <div class="main-img" id="main-img">🎋</div>
+      <div class="thumb-row">
+        <div class="thumb t1 active" onclick="setThumb(this,'🎋')">🎋</div>
+        <div class="thumb t2" onclick="setThumb(this,'✨')">✨</div>
+        <div class="thumb t3" onclick="setThumb(this,'📦')">📦</div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="product-info">
+      <div class="p-cat-tag">🎋 Bamboo · Zero Waste</div>
+      <div class="p-title">Bamboo Toothbrush Set (4 pcs)</div>
+      <div class="p-rating-row">
+        <span class="stars">★★★★★</span>
+        <span class="rating-num">4.8</span>
+        <span class="rating-count">320 reviews</span>
+        <span class="verified-badge">✓ Eco Certified</span>
+      </div>
+      <div class="price-row">
+        <div class="p-price">₹299</div>
+        <div class="p-mrp">₹399</div>
+        <div class="p-discount">25% off</div>
+      </div>
+      <div class="pts-row">
+        🌿 Earn <strong>+30 EcoPoints</strong> on this purchase · Redeem points at checkout
+      </div>
+      <div class="p-desc">
+        Made from 100% organic bamboo with BPA-free bristles. Biodegradable handle decomposes naturally. Each set includes 4 toothbrushes — perfect for the whole family. Our most popular zero-waste personal care product.
+      </div>
+      <div class="eco-tags">
+        <span class="eco-tag">🌱 Biodegradable</span>
+        <span class="eco-tag">♻️ Zero Plastic</span>
+        <span class="eco-tag">🐾 Vegan</span>
+        <span class="eco-tag">🌿 Compostable</span>
+        <span class="eco-tag">✓ BPA-Free</span>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Qty</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <input class="qty-val" id="qty-val" type="text" value="1" readonly/>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-add-cart" onclick="addToCart()">🛒 Add to Cart</button>
+        <button class="btn-wishlist" onclick="toggleWish(this)">🤍</button>
+      </div>
+      <div class="delivery-info">
+        <div class="di-item"><span class="di-icon">🚚</span> Free delivery on orders above ₹499</div>
+        <div class="di-item"><span class="di-icon">🔄</span> Easy 7-day returns</div>
+        <div class="di-item"><span class="di-icon">🌿</span> Carbon-neutral packaging</div>
+        <div class="di-item"><span class="di-icon">📍</span> Delivered in 3–5 business days to Mumbai</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-section">
+    <div class="tabs-header">
+      <button class="tab-btn active" onclick="switchTab(this,'details')">Product Details</button>
+      <button class="tab-btn" onclick="switchTab(this,'reviews')">Reviews (320)</button>
+      <button class="tab-btn" onclick="switchTab(this,'eco')">Eco Impact</button>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="tab-content active" id="tab-details">
+      <div class="details-grid">
+        <div class="detail-item"><div class="di-label">Material</div><div class="di-val">100% Organic Bamboo</div></div>
+        <div class="detail-item"><div class="di-label">Bristles</div><div class="di-val">BPA-Free Nylon</div></div>
+        <div class="detail-item"><div class="di-label">Pack Size</div><div class="di-val">4 Toothbrushes</div></div>
+        <div class="detail-item"><div class="di-label">Weight</div><div class="di-val">120g (total)</div></div>
+        <div class="detail-item"><div class="di-label">Certification</div><div class="di-val">FSC Certified Bamboo</div></div>
+        <div class="detail-item"><div class="di-label">Packaging</div><div class="di-val">Recycled Cardboard</div></div>
+        <div class="detail-item"><div class="di-label">Compostable</div><div class="di-val">Yes — handle fully compostable</div></div>
+        <div class="detail-item"><div class="di-label">Country of Origin</div><div class="di-val">India 🇮🇳</div></div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="tab-content" id="tab-reviews">
+      <div class="rating-summary">
+        <div class="avg-score">
+          <div class="avg-num">4.8</div>
+          <div class="avg-stars">★★★★★</div>
+          <div class="avg-total">320 reviews</div>
+        </div>
+        <div class="rating-bars">
+          <div class="rb-row"><span class="rb-label">5</span><div class="rb-bar"><div class="rb-fill" style="width:78%"></div></div><span class="rb-count">249</span></div>
+          <div class="rb-row"><span class="rb-label">4</span><div class="rb-bar"><div class="rb-fill" style="width:14%"></div></div><span class="rb-count">45</span></div>
+          <div class="rb-row"><span class="rb-label">3</span><div class="rb-bar"><div class="rb-fill" style="width:5%"></div></div><span class="rb-count">16</span></div>
+          <div class="rb-row"><span class="rb-label">2</span><div class="rb-bar"><div class="rb-fill" style="width:2%"></div></div><span class="rb-count">6</span></div>
+          <div class="rb-row"><span class="rb-label">1</span><div class="rb-bar"><div class="rb-fill" style="width:1%"></div></div><span class="rb-count">4</span></div>
+        </div>
+      </div>
+      <div class="review-list">
+        <div class="review-card">
+          <div class="rv-header"><span class="rv-name">Priya M.</span><span class="rv-date">12 Mar 2025</span></div>
+          <div class="rv-stars">★★★★★</div>
+          <div class="rv-text">Amazing quality! The bamboo handle feels solid and the bristles are soft enough for daily use. Love that it's completely plastic-free. Will definitely reorder.</div>
+          <span class="rv-tag">Verified Purchase</span>
+        </div>
+        <div class="review-card">
+          <div class="rv-header"><span class="rv-name">Arjun K.</span><span class="rv-date">28 Feb 2025</span></div>
+          <div class="rv-stars">★★★★★</div>
+          <div class="rv-text">Switched our whole family to these and haven't looked back. Great value for 4 pieces. Packaging was minimal and plastic-free too — full marks!</div>
+          <span class="rv-tag">Verified Purchase</span>
+        </div>
+        <div class="review-card">
+          <div class="rv-header"><span class="rv-name">Sneha R.</span><span class="rv-date">15 Feb 2025</span></div>
+          <div class="rv-stars">★★★★☆</div>
+          <div class="rv-text">Good product, eco-friendly and well made. The handle could be a little lighter but overall very happy with the purchase. Earned my EcoPoints too!</div>
+          <span class="rv-tag">Verified Purchase</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECO IMPACT -->
+    <div class="tab-content" id="tab-eco">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+        <div style="background:rgba(82,183,136,0.06);border:1.5px solid rgba(82,183,136,0.18);border-radius:14px;padding:1.2rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🪣</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green-deep);">4 less</div>
+          <div style="font-size:0.78rem;color:#8aaa95;margin-top:0.2rem;">Plastic toothbrushes per year</div>
+        </div>
+        <div style="background:rgba(82,183,136,0.06);border:1.5px solid rgba(82,183,136,0.18);border-radius:14px;padding:1.2rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">💨</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green-deep);">~60g</div>
+          <div style="font-size:0.78rem;color:#8aaa95;margin-top:0.2rem;">CO₂ saved vs plastic alternatives</div>
+        </div>
+        <div style="background:rgba(82,183,136,0.06);border:1.5px solid rgba(82,183,136,0.18);border-radius:14px;padding:1.2rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🌳</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green-deep);">FSC</div>
+          <div style="font-size:0.78rem;color:#8aaa95;margin-top:0.2rem;">Certified sustainable bamboo source</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;background:linear-gradient(135deg,var(--green-deep),#0d2018);border-radius:14px;padding:1.3rem;display:flex;align-items:center;gap:1rem;">
+        <div style="font-size:2rem;">🌿</div>
+        <div>
+          <div style="font-size:0.9rem;font-weight:600;color:var(--white);margin-bottom:0.2rem;">Every purchase plants a seed</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.55);">1% of every EcoLoop sale goes toward India's afforestation initiatives.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let qty = 1;
+  function changeQty(d) { qty = Math.max(1, qty+d); document.getElementById('qty-val').value = qty; }
+  function setThumb(el, icon) {
+    document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('main-img').textContent = icon;
+  }
+  function switchTab(btn, id) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+id).classList.add('active');
+  }
+  function addToCart() {
+    let cart = JSON.parse(localStorage.getItem('ecoloop-cart')||'[]');
+    const existing = cart.find(i=>i.name==='Bamboo Toothbrush Set');
+    if (existing) existing.qty += qty;
+    else cart.push({name:'Bamboo Toothbrush Set', price:299, pts:30, qty});
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    showToast('🛒 Added to cart!');
+  }
+  function toggleWish(btn) {
+    btn.textContent = btn.textContent==='🤍' ? '❤️' : '🤍';
+    if (btn.textContent==='❤️') showToast('❤️ Added to wishlist!');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  const app = initializeApp({apiKey:"AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",authDomain:"ecoloop-59fe5.firebaseapp.com",projectId:"ecoloop-59fe5",storageBucket:"ecoloop-59fe5.firebasestorage.app",messagingSenderId:"1035537327435",appId:"1:1035537327435:web:674f6ea8c807d82b73b4ce"});
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, user => { if (!user) window.location.href = "ecoloop-login.html"; });
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --green-deep:#1a3a2a; --green-mid:#2d6a4f; --green-bright:#52b788; --green-light:#b7e4c7; --cream:#f4f1e8; --earth:#8b6f47; --white:#ffffff; --text-dark:#0f1f17; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+  .left-panel { background:linear-gradient(160deg,#1a3a2a 0%,#0d2018 100%); display:flex; flex-direction:column; justify-content:space-between; padding:3rem; position:relative; overflow:hidden; }
+  .left-panel::before { content:''; position:absolute; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle,rgba(82,183,136,0.15) 0%,transparent 65%); top:-100px; right:-100px; }
+  .logo { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; color:var(--white); text-decoration:none; z-index:1; }
+  .logo span { color:var(--green-bright); }
+  .left-content { z-index:1; }
+  .left-content h2 { font-family:'Playfair Display',serif; font-size:2.4rem; font-weight:900; color:var(--white); line-height:1.15; letter-spacing:-0.03em; margin-bottom:1rem; }
+  .left-content h2 em { color:var(--green-bright); font-style:italic; }
+  .left-content p { color:rgba(255,255,255,0.5); font-size:0.95rem; line-height:1.7; max-width:320px; }
+  .role-preview { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; z-index:1; }
+  .role-card { background:rgba(255,255,255,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:16px; padding:1.2rem; }
+  .role-card .r-icon { font-size:1.8rem; margin-bottom:0.6rem; }
+  .role-card h4 { font-size:0.9rem; font-weight:600; color:var(--white); margin-bottom:0.3rem; }
+  .role-card p { font-size:0.78rem; color:rgba(255,255,255,0.45); line-height:1.5; }
+  .left-footer { z-index:1; }
+  .left-footer p { font-size:0.78rem; color:rgba(255,255,255,0.25); }
+  .right-panel { background:var(--cream); display:flex; align-items:center; justify-content:center; padding:2.5rem 3rem; overflow-y:auto; }
+  .form-box { width:100%; max-width:460px; animation:fadeUp 0.5s ease both; }
+  .form-header { margin-bottom:2rem; }
+  .form-header h2 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--green-deep); letter-spacing:-0.02em; margin-bottom:0.4rem; }
+  .form-header p { font-size:0.9rem; color:#6a8a78; }
+  .form-header p a { color:var(--green-mid); font-weight:500; text-decoration:none; }
+  .role-selector { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1.5rem; }
+  .role-btn { border:2px solid rgba(45,106,79,0.2); border-radius:14px; padding:1rem; background:var(--white); cursor:pointer; transition:all 0.2s; text-align:left; }
+  .role-btn:hover { border-color:var(--green-bright); }
+  .role-btn.active { border-color:var(--green-mid); background:rgba(45,106,79,0.06); }
+  .role-btn .rb-icon { font-size:1.6rem; margin-bottom:0.4rem; }
+  .role-btn .rb-title { font-size:0.9rem; font-weight:600; color:var(--green-deep); margin-bottom:0.2rem; }
+  .role-btn .rb-desc { font-size:0.75rem; color:#8aaa95; line-height:1.4; }
+  .role-btn.active .rb-title { color:var(--green-mid); }
+  .section-label { font-size:0.75rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--green-bright); margin-bottom:0.8rem; margin-top:1.2rem; }
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; font-size:0.8rem; font-weight:500; color:var(--green-deep); letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.4rem; }
+  .input-wrap { position:relative; }
+  .input-wrap .icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); font-size:1rem; pointer-events:none; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="tel"] { width:100%; padding:0.8rem 1rem 0.8rem 2.8rem; border:1.5px solid rgba(45,106,79,0.2); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.92rem; background:var(--white); color:var(--text-dark); outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+  input:focus { border-color:var(--green-bright); box-shadow:0 0 0 3px rgba(82,183,136,0.12); }
+  input::placeholder { color:#b0c4b8; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+  .msg { display:none; padding:0.75rem 1rem; border-radius:10px; font-size:0.85rem; margin-bottom:1rem; }
+  .msg.error { background:rgba(224,82,82,0.1); border:1px solid rgba(224,82,82,0.25); color:#e05252; }
+  .msg.success { background:rgba(82,183,136,0.1); border:1px solid rgba(82,183,136,0.25); color:var(--green-mid); }
+  .msg.show { display:block; animation:fadeUp 0.3s ease; }
+  .terms { display:flex; align-items:flex-start; gap:0.7rem; margin:1.2rem 0; font-size:0.82rem; color:#6a8a78; line-height:1.5; }
+  .terms input[type="checkbox"] { width:16px; height:16px; padding:0; margin-top:2px; flex-shrink:0; accent-color:var(--green-mid); }
+  .terms a { color:var(--green-mid); text-decoration:none; }
+  .btn-submit { width:100%; padding:1rem; background:var(--green-deep); color:var(--white); border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; transition:background 0.2s,transform 0.15s; box-shadow:0 4px 18px rgba(26,58,42,0.2); display:flex; align-items:center; justify-content:center; gap:0.6rem; }
+  .btn-submit:hover { background:var(--green-mid); transform:translateY(-1px); }
+  .btn-submit:disabled { opacity:0.65; cursor:not-allowed; transform:none; }
+  .spinner { width:18px; height:18px; border:2px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+  .btn-submit.loading .spinner { display:block; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .login-link { text-align:center; font-size:0.88rem; color:#6a8a78; margin-top:1.2rem; }
+  .login-link a { color:var(--green-mid); font-weight:600; text-decoration:none; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @media(max-width:768px) { body{grid-template-columns:1fr;} .left-panel{display:none;} .right-panel{padding:2rem 1.5rem;} }
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <a href="ecoloop.html" class="logo">Eco<span>Loop</span></a>
+  <div class="left-content">
+    <h2>Join the<br><em>EcoLoop</em><br>Community</h2>
+    <p>Choose your role and start making a difference — every recycling request and eco-purchase counts.</p>
+    <div class="role-preview">
+      <div class="role-card"><div class="r-icon">🏠</div><h4>Provider</h4><p>Share recyclables, earn EcoPoints, reduce your waste footprint.</p></div>
+      <div class="role-card"><div class="r-icon">🏭</div><h4>Receiver</h4><p>Collect recyclables nearby, process them, contribute to a circular economy.</p></div>
+    </div>
+  </div>
+  <div class="left-footer"><p>© 2025 EcoLoop. All rights reserved.</p></div>
+</div>
+
+<div class="right-panel">
+  <div class="form-box">
+    <div class="form-header">
+      <h2>Create Account</h2>
+      <p>Already have an account? <a href="ecoloop-login.html">Sign in →</a></p>
+    </div>
+
+    <div class="msg error" id="error-msg"></div>
+    <div class="msg success" id="success-msg"></div>
+
+    <div class="section-label">I am a...</div>
+    <div class="role-selector">
+      <button class="role-btn active" id="role-provider" onclick="selectRole('provider')">
+        <div class="rb-icon">🏠</div><div class="rb-title">Provider</div><div class="rb-desc">I have recyclables to share</div>
+      </button>
+      <button class="role-btn" id="role-receiver" onclick="selectRole('receiver')">
+        <div class="rb-icon">🏭</div><div class="rb-title">Receiver</div><div class="rb-desc">I collect recyclable materials</div>
+      </button>
+    </div>
+
+    <div class="section-label">Personal Info</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name</label>
+        <div class="input-wrap"><span class="icon">👤</span><input type="text" id="firstName" placeholder="Riya"/></div>
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <div class="input-wrap"><span class="icon">👤</span><input type="text" id="lastName" placeholder="Sharma"/></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <div class="input-wrap"><span class="icon">✉️</span><input type="email" id="email" placeholder="you@example.com"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone Number</label>
+        <div class="input-wrap"><span class="icon">📱</span><input type="tel" id="phone" placeholder="+91 98765 43210"/></div>
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <div class="input-wrap"><span class="icon">📍</span><input type="text" id="city" placeholder="Mumbai"/></div>
+      </div>
+    </div>
+
+    <div class="section-label">Account Security</div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="password" placeholder="Min. 6 characters"/></div>
+    </div>
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="confirmPassword" placeholder="Re-enter password"/></div>
+    </div>
+
+    <div class="terms">
+      <input type="checkbox" id="terms"/>
+      <label for="terms">I agree to EcoLoop's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</label>
+    </div>
+
+    <button class="btn-submit" id="signup-btn" onclick="handleSignup()">
+      <div class="spinner"></div>
+      <span class="btn-text">Create My EcoLoop Account</span>
+    </button>
+    <div class="login-link">Already have an account? <a href="ecoloop-login.html">Sign in</a></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",
+    authDomain: "ecoloop-59fe5.firebaseapp.com",
+    projectId: "ecoloop-59fe5",
+    storageBucket: "ecoloop-59fe5.firebasestorage.app",
+    messagingSenderId: "1035537327435",
+    appId: "1:1035537327435:web:674f6ea8c807d82b73b4ce"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let selectedRole = 'provider';
+
+  window.selectRole = function(role) {
+    selectedRole = role;
+    document.getElementById('role-provider').classList.toggle('active', role === 'provider');
+    document.getElementById('role-receiver').classList.toggle('active', role === 'receiver');
+  };
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg; el.classList.add('show');
+    document.getElementById('success-msg').classList.remove('show');
+  }
+  function showSuccess(msg) {
+    const el = document.getElementById('success-msg');
+    el.textContent = msg; el.classList.add('show');
+    document.getElementById('error-msg').classList.remove('show');
+  }
+  function setLoading(on) {
+    const btn = document.getElementById('signup-btn');
+    btn.disabled = on; btn.classList.toggle('loading', on);
+    btn.querySelector('.btn-text').textContent = on ? 'Creating account...' : 'Create My EcoLoop Account';
+  }
+
+  window.handleSignup = async function() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const terms = document.getElementById('terms').checked;
+
+    // Validations
+    if (!firstName || !lastName || !email || !phone || !city || !password) { showError('Please fill in all fields.'); return; }
+    if (password !== confirmPassword) { showError('❌ Passwords do not match.'); return; }
+    if (password.length < 6) { showError('❌ Password must be at least 6 characters.'); return; }
+    if (!terms) { showError('❌ Please accept the terms and conditions.'); return; }
+
+    setLoading(true);
+    try {
+      // Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Update display name
+      await updateProfile(user, { displayName: `${firstName} ${lastName}` });
+
+      // Save user profile to Firestore
+      await setDoc(doc(db, 'users', user.uid), {
+        firstName,
+        lastName,
+        fullName: `${firstName} ${lastName}`,
+        email,
+        phone,
+        city,
+        role: selectedRole,
+        ecoPoints: 0,
+        totalPickups: 0,
+        wasteRecycled: 0,
+        createdAt: serverTimestamp(),
+        avatar: firstName.charAt(0).toUpperCase() + lastName.charAt(0).toUpperCase()
+      });
+
+      showSuccess('✅ Account created! Redirecting to your dashboard...');
+      setTimeout(() => window.location.href = 'ecoloop-profile.html', 1500);
+    } catch (err) {
+      const msgs = {
+        'auth/email-already-in-use': '❌ This email is already registered. Try logging in.',
+        'auth/invalid-email': '❌ Invalid email address.',
+        'auth/weak-password': '❌ Password is too weak. Use at least 6 characters.'
+      };
+      showError(msgs[err.code] || '❌ Something went wrong. Please try again.');
+    } finally { setLoading(false); }
+  };
+</script>
+</body>
+</html>

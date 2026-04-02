@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green-deep: #1a3a2a; --green-mid: #2d6a4f; --green-bright: #52b788;
+    --green-light: #b7e4c7; --cream: #f4f1e8; --earth: #8b6f47;
+    --earth-light: #d4a96a; --white: #ffffff; --text-dark: #0f1f17;
+    --sidebar-w: 260px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:#eef0eb; color:var(--text-dark); display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar { width:var(--sidebar-w); background:var(--green-deep); display:flex; flex-direction:column; padding:2rem 1.5rem; position:fixed; top:0; left:0; bottom:0; z-index:10; overflow-y:auto; }
+  .sidebar-logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; color:var(--white); text-decoration:none; margin-bottom:2.5rem; display:block; }
+  .sidebar-logo span { color:var(--green-bright); }
+  .sidebar-profile { display:flex; align-items:center; gap:0.9rem; background:rgba(255,255,255,0.06); border:1px solid rgba(82,183,136,0.2); border-radius:14px; padding:0.9rem 1rem; margin-bottom:2rem; }
+  .avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--green-bright),var(--green-mid)); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:var(--white); flex-shrink:0; }
+  .sidebar-profile .name { font-size:0.9rem; font-weight:600; color:var(--white); }
+  .sidebar-profile .role { font-size:0.72rem; color:var(--green-bright); background:rgba(82,183,136,0.15); padding:0.15rem 0.5rem; border-radius:1rem; display:inline-block; margin-top:0.15rem; }
+  .nav-section { margin-bottom:1.5rem; }
+  .nav-section-label { font-size:0.68rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.5rem; padding-left:0.5rem; }
+  .nav-item { display:flex; align-items:center; gap:0.8rem; padding:0.7rem 0.8rem; border-radius:10px; color:rgba(255,255,255,0.55); font-size:0.88rem; font-weight:500; cursor:pointer; transition:all 0.2s; text-decoration:none; margin-bottom:0.2rem; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:var(--white); }
+  .nav-item.active { background:rgba(82,183,136,0.18); color:var(--white); }
+  .nav-item .ni { font-size:1rem; }
+  .sidebar-bottom { margin-top:auto; }
+  .eco-points-card { background:linear-gradient(135deg,var(--green-mid),#1a4a32); border-radius:14px; padding:1.2rem; text-align:center; border:1px solid rgba(82,183,136,0.25); }
+  .ep-label { font-size:0.72rem; color:rgba(255,255,255,0.6); letter-spacing:0.08em; text-transform:uppercase; }
+  .ep-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--white); line-height:1.1; }
+  .ep-sub { font-size:0.75rem; color:var(--green-light); margin-top:0.2rem; }
+  .ep-bar { background:rgba(255,255,255,0.15); border-radius:1rem; height:5px; margin:0.8rem 0 0.5rem; }
+  .ep-bar-fill { height:100%; width:62%; background:var(--green-bright); border-radius:1rem; }
+  .ep-next { font-size:0.72rem; color:rgba(255,255,255,0.45); }
+
+  /* MAIN */
+  .main { margin-left:var(--sidebar-w); flex:1; padding:2.5rem; min-height:100vh; }
+
+  /* TOPBAR */
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.8rem; }
+  .topbar h1 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--green-deep); letter-spacing:-0.02em; }
+  .topbar p { font-size:0.85rem; color:#7a9a87; margin-top:0.1rem; }
+  .cart-btn { position:relative; background:var(--green-deep); color:var(--white); border:none; padding:0.6rem 1.3rem; border-radius:10px; font-size:0.88rem; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:0.5rem; transition:background 0.2s; text-decoration:none; }
+  .cart-btn:hover { background:var(--green-mid); }
+  .cart-count { position:absolute; top:-6px; right:-6px; background:var(--earth-light); color:var(--green-deep); width:18px; height:18px; border-radius:50%; font-size:0.65rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+  /* SEARCH + SORT BAR */
+  .search-bar { display:flex; gap:0.8rem; margin-bottom:1.5rem; align-items:center; }
+  .search-wrap { position:relative; flex:1; }
+  .search-wrap .s-icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); font-size:1rem; pointer-events:none; }
+  .search-wrap input { width:100%; padding:0.75rem 1rem 0.75rem 2.8rem; border:1.5px solid rgba(45,106,79,0.15); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.92rem; background:var(--white); color:var(--text-dark); outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+  .search-wrap input:focus { border-color:var(--green-bright); box-shadow:0 0 0 3px rgba(82,183,136,0.12); }
+  .search-wrap input::placeholder { color:#b0c4b8; }
+  .sort-select { padding:0.75rem 1rem; border:1.5px solid rgba(45,106,79,0.15); border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.88rem; background:var(--white); color:var(--text-dark); outline:none; cursor:pointer; min-width:160px; appearance:none; }
+
+  /* CATEGORY PILLS */
+  .categories { display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.8rem; }
+  .cat-pill { border:1.5px solid rgba(45,106,79,0.15); border-radius:2rem; padding:0.45rem 1rem; font-size:0.82rem; font-weight:500; color:#6a8a78; background:var(--white); cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .cat-pill:hover { border-color:var(--green-bright); color:var(--green-mid); }
+  .cat-pill.active { border-color:var(--green-mid); background:var(--green-mid); color:var(--white); }
+
+  /* PRODUCT GRID */
+  .products-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
+
+  .product-card { background:var(--white); border-radius:18px; overflow:hidden; border:1.5px solid rgba(45,106,79,0.08); transition:transform 0.25s,box-shadow 0.25s; cursor:pointer; position:relative; }
+  .product-card:hover { transform:translateY(-5px); box-shadow:0 12px 32px rgba(26,58,42,0.1); }
+
+  .product-card.hidden { display:none; }
+
+  .p-badge { position:absolute; top:10px; left:10px; font-size:0.68rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:1rem; z-index:1; }
+  .p-badge.new { background:var(--green-deep); color:var(--white); }
+  .p-badge.sale { background:var(--earth-light); color:var(--green-deep); }
+  .p-badge.top { background:var(--green-bright); color:var(--white); }
+
+  .wishlist-btn { position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.9); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.9rem; transition:transform 0.2s; z-index:1; }
+  .wishlist-btn:hover { transform:scale(1.15); }
+  .wishlist-btn.liked { background:rgba(224,82,82,0.1); }
+
+  .product-img { height:150px; display:flex; align-items:center; justify-content:center; font-size:3.8rem; }
+  .pi1 { background:linear-gradient(135deg,#d4edda,#a8d5b5); }
+  .pi2 { background:linear-gradient(135deg,#fef9c3,#fde68a); }
+  .pi3 { background:linear-gradient(135deg,#dbeafe,#bfdbfe); }
+  .pi4 { background:linear-gradient(135deg,#ffe4e6,#fecdd3); }
+  .pi5 { background:linear-gradient(135deg,#f0fdf4,#bbf7d0); }
+  .pi6 { background:linear-gradient(135deg,#fdf4ff,#e9d5ff); }
+  .pi7 { background:linear-gradient(135deg,#fff7ed,#fed7aa); }
+  .pi8 { background:linear-gradient(135deg,#ecfdf5,#6ee7b7); }
+  .pi9 { background:linear-gradient(135deg,#fef2f2,#fca5a5); }
+  .pi10 { background:linear-gradient(135deg,#fffbeb,#fcd34d); }
+  .pi11 { background:linear-gradient(135deg,#f0f9ff,#7dd3fc); }
+  .pi12 { background:linear-gradient(135deg,#fafafa,#d1d5db); }
+
+  .product-info { padding:1rem; }
+  .p-category { font-size:0.68rem; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; color:var(--green-bright); margin-bottom:0.3rem; }
+  .p-name { font-size:0.9rem; font-weight:600; color:var(--green-deep); margin-bottom:0.4rem; line-height:1.3; }
+  .p-rating { display:flex; align-items:center; gap:0.3rem; font-size:0.75rem; color:#8aaa95; margin-bottom:0.5rem; }
+  .p-rating .stars { color:#f59e0b; }
+  .p-footer { display:flex; align-items:center; justify-content:space-between; }
+  .p-price { font-size:1rem; font-weight:700; color:var(--earth); }
+  .p-pts { font-size:0.72rem; color:var(--green-mid); background:rgba(82,183,136,0.1); padding:0.15rem 0.5rem; border-radius:1rem; font-weight:500; }
+  .add-btn { width:30px; height:30px; border-radius:8px; background:var(--green-deep); color:var(--white); border:none; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:background 0.2s,transform 0.15s; }
+  .add-btn:hover { background:var(--green-mid); transform:scale(1.08); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align:center; padding:4rem 2rem; display:none; }
+  .empty-state .es-icon { font-size:3.5rem; margin-bottom:1rem; }
+  .empty-state h3 { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--green-deep); margin-bottom:0.5rem; }
+  .empty-state p { font-size:0.88rem; color:#8aaa95; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:2rem; right:2rem; background:var(--green-deep); color:var(--white); padding:0.8rem 1.4rem; border-radius:12px; font-size:0.88rem; font-weight:500; box-shadow:0 8px 24px rgba(26,58,42,0.25); transform:translateY(80px); opacity:0; transition:all 0.3s; z-index:200; display:flex; align-items:center; gap:0.6rem; }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .product-card { animation:fadeUp 0.4s ease both; }
+
+  @media(max-width:1200px) { .products-grid { grid-template-columns:repeat(3,1fr); } }
+  @media(max-width:900px) { .products-grid { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:768px) { .sidebar{display:none;} .main{margin-left:0;padding:1.5rem;} }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="ecoloop.html" class="sidebar-logo">Eco<span>Loop</span></a>
+  <div class="sidebar-profile">
+    <div class="avatar">RS</div>
+    <div><div class="name">Riya Sharma</div><div class="role">Provider</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="ecoloop-profile.html"><span class="ni">📊</span> Dashboard</a>
+    <a class="nav-item" href="ecoloop-request.html"><span class="ni">♻️</span> Recycling</a>
+    <a class="nav-item active" href="#"><span class="ni">🛍️</span> Marketplace</a>
+    <a class="nav-item" href="ecoloop-cart.html"><span class="ni">📦</span> My Orders</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="#"><span class="ni">👤</span> Profile</a>
+    <a class="nav-item" href="#"><span class="ni">🗺️</span> Nearby Receivers</a>
+    <a class="nav-item" href="#"><span class="ni">🔔</span> Notifications</a>
+    <a class="nav-item" href="#"><span class="ni">⚙️</span> Settings</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="eco-points-card">
+      <div class="ep-label">EcoPoints</div>
+      <div class="ep-num">1,240</div>
+      <div class="ep-sub">+240 this week 🌿</div>
+      <div class="ep-bar"><div class="ep-bar-fill"></div></div>
+      <div class="ep-next">760 pts to Silver tier</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Eco Marketplace 🛍️</h1>
+      <p>350+ certified sustainable products — shop green, earn EcoPoints</p>
+    </div>
+    <a href="ecoloop-cart.html" class="cart-btn">🛒 Cart <div class="cart-count" id="cart-count">0</div></a>
+  </div>
+
+  <!-- SEARCH + SORT -->
+  <div class="search-bar">
+    <div class="search-wrap">
+      <span class="s-icon">🔍</span>
+      <input type="text" placeholder="Search eco products..." id="search-input" oninput="filterProducts()"/>
+    </div>
+    <select class="sort-select" id="sort-select" onchange="filterProducts()">
+      <option value="default">Sort: Featured</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="rating">Top Rated</option>
+      <option value="points">Most EcoPoints</option>
+    </select>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="categories">
+    <div class="cat-pill active" onclick="filterCat(this,'all')">🌿 All</div>
+    <div class="cat-pill" onclick="filterCat(this,'bamboo')">🎋 Bamboo</div>
+    <div class="cat-pill" onclick="filterCat(this,'organic')">🌱 Organic</div>
+    <div class="cat-pill" onclick="filterCat(this,'upcycled')">♻️ Upcycled</div>
+    <div class="cat-pill" onclick="filterCat(this,'kitchen')">🍽️ Kitchen</div>
+    <div class="cat-pill" onclick="filterCat(this,'personal')">🧴 Personal Care</div>
+    <div class="cat-pill" onclick="filterCat(this,'home')">🏠 Home</div>
+    <div class="cat-pill" onclick="filterCat(this,'garden')">🪴 Garden</div>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <div class="products-grid" id="products-grid">
+
+    <div class="product-card" data-cat="bamboo" data-price="299" data-rating="4.8" data-points="30" data-name="bamboo toothbrush" onclick="openProduct('bamboo-toothbrush')">
+      <span class="p-badge top">Top Rated</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi1">🎋</div>
+      <div class="product-info">
+        <div class="p-category">Bamboo</div>
+        <div class="p-name">Bamboo Toothbrush Set (4 pcs)</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.8 · 320 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹299</div><div class="p-pts">+30 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Bamboo Toothbrush Set',299,30)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="organic" data-price="449" data-rating="4.7" data-points="45" data-name="beeswax wraps" onclick="openProduct('beeswax')">
+      <span class="p-badge new">New</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi2">🌻</div>
+      <div class="product-info">
+        <div class="p-category">Organic</div>
+        <div class="p-name">Organic Beeswax Wraps (3 pack)</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.7 · 185 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹449</div><div class="p-pts">+45 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Organic Beeswax Wraps',449,45)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="home" data-price="599" data-rating="4.9" data-points="60" data-name="steel water bottle" onclick="openProduct('bottle')">
+      <span class="p-badge top">Top Rated</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi3">💧</div>
+      <div class="product-info">
+        <div class="p-category">Home</div>
+        <div class="p-name">Insulated Steel Water Bottle</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.9 · 540 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹599</div><div class="p-pts">+60 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Insulated Steel Water Bottle',599,60)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="personal" data-price="189" data-rating="4.6" data-points="20" data-name="natural soap bar" onclick="openProduct('soap')">
+      <span class="p-badge sale">Sale</span>
+      <button class="wishlist-btn liked" onclick="event.stopPropagation();toggleWish(this)">❤️</button>
+      <div class="product-img pi4">🌸</div>
+      <div class="product-info">
+        <div class="p-category">Personal Care</div>
+        <div class="p-name">Natural Rose & Clay Soap Bar</div>
+        <div class="p-rating"><span class="stars">★★★★☆</span> 4.6 · 210 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹189</div><div class="p-pts">+20 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Natural Soap Bar',189,20)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="kitchen" data-price="799" data-rating="4.8" data-points="80" data-name="compost bin kitchen" onclick="openProduct('compost')">
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi5">🪣</div>
+      <div class="product-info">
+        <div class="p-category">Kitchen</div>
+        <div class="p-name">Countertop Compost Bin</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.8 · 98 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹799</div><div class="p-pts">+80 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Compost Bin',799,80)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="upcycled" data-price="1299" data-rating="4.7" data-points="130" data-name="upcycled tote bag" onclick="openProduct('tote')">
+      <span class="p-badge new">New</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi6">👜</div>
+      <div class="product-info">
+        <div class="p-category">Upcycled</div>
+        <div class="p-name">Upcycled Canvas Tote Bag</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.7 · 77 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹1,299</div><div class="p-pts">+130 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Upcycled Tote Bag',1299,130)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="kitchen" data-price="349" data-rating="4.5" data-points="35" data-name="beeswax cotton bags produce" onclick="openProduct('produce-bags')">
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi7">🧺</div>
+      <div class="product-info">
+        <div class="p-category">Kitchen</div>
+        <div class="p-name">Reusable Produce Mesh Bags (5 pcs)</div>
+        <div class="p-rating"><span class="stars">★★★★☆</span> 4.5 · 142 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹349</div><div class="p-pts">+35 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Reusable Produce Bags',349,35)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="garden" data-price="649" data-rating="4.9" data-points="65" data-name="seed starter kit garden" onclick="openProduct('seeds')">
+      <span class="p-badge top">Top Rated</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi8">🌱</div>
+      <div class="product-info">
+        <div class="p-category">Garden</div>
+        <div class="p-name">Organic Seed Starter Kit</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.9 · 230 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹649</div><div class="p-pts">+65 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Seed Starter Kit',649,65)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="personal" data-price="499" data-rating="4.6" data-points="50" data-name="shampoo bar organic" onclick="openProduct('shampoo')">
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi9">🧴</div>
+      <div class="product-info">
+        <div class="p-category">Personal Care</div>
+        <div class="p-name">Zero-Waste Shampoo Bar</div>
+        <div class="p-rating"><span class="stars">★★★★☆</span> 4.6 · 88 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹499</div><div class="p-pts">+50 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Zero-Waste Shampoo Bar',499,50)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="bamboo" data-price="899" data-rating="4.8" data-points="90" data-name="bamboo cutlery set" onclick="openProduct('cutlery')">
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi10">🍴</div>
+      <div class="product-info">
+        <div class="p-category">Bamboo</div>
+        <div class="p-name">Bamboo Travel Cutlery Set</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.8 · 165 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹899</div><div class="p-pts">+90 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Bamboo Cutlery Set',899,90)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="home" data-price="1499" data-rating="4.7" data-points="150" data-name="solar lamp outdoor" onclick="openProduct('solar')">
+      <span class="p-badge new">New</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi11">☀️</div>
+      <div class="product-info">
+        <div class="p-category">Home</div>
+        <div class="p-name">Solar-Powered Garden Lamp</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.7 · 52 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹1,499</div><div class="p-pts">+150 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Solar Garden Lamp',1499,150)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-cat="upcycled" data-price="2199" data-rating="4.9" data-points="220" data-name="upcycled notebook journal" onclick="openProduct('notebook')">
+      <span class="p-badge top">Top Rated</span>
+      <button class="wishlist-btn" onclick="event.stopPropagation();toggleWish(this)">🤍</button>
+      <div class="product-img pi12">📓</div>
+      <div class="product-info">
+        <div class="p-category">Upcycled</div>
+        <div class="p-name">Upcycled Paper Journal</div>
+        <div class="p-rating"><span class="stars">★★★★★</span> 4.9 · 310 reviews</div>
+        <div class="p-footer">
+          <div><div class="p-price">₹2,199</div><div class="p-pts">+220 pts</div></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(this,'Upcycled Paper Journal',2199,220)">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="empty-state" id="empty-state">
+    <div class="es-icon">🌿</div>
+    <h3>No products found</h3>
+    <p>Try a different search or category filter</p>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('ecoloop-cart') || '[]');
+  updateCartCount();
+
+  function updateCartCount() {
+    const total = cart.reduce((s,i)=>s+i.qty,0);
+    document.getElementById('cart-count').textContent = total;
+  }
+
+  function addToCart(btn, name, price, pts) {
+    const existing = cart.find(i=>i.name===name);
+    if (existing) existing.qty++;
+    else cart.push({name, price, pts, qty:1});
+    localStorage.setItem('ecoloop-cart', JSON.stringify(cart));
+    updateCartCount();
+    showToast('🛒 ' + name + ' added to cart!');
+    btn.textContent = '✓';
+    btn.style.background = 'var(--green-bright)';
+    setTimeout(()=>{ btn.textContent='+'; btn.style.background=''; }, 1500);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+
+  function toggleWish(btn) {
+    if (btn.classList.contains('liked')) { btn.classList.remove('liked'); btn.textContent='🤍'; }
+    else { btn.classList.add('liked'); btn.textContent='❤️'; showToast('❤️ Added to wishlist!'); }
+  }
+
+  function filterCat(pill, cat) {
+    document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+    pill.classList.add('active');
+    currentCat = cat;
+    filterProducts();
+  }
+
+  let currentCat = 'all';
+
+  function filterProducts() {
+    const query = document.getElementById('search-input').value.toLowerCase();
+    const sort = document.getElementById('sort-select').value;
+    const cards = [...document.querySelectorAll('.product-card')];
+
+    let visible = cards.filter(c => {
+      const matchCat = currentCat === 'all' || c.dataset.cat === currentCat;
+      const matchSearch = c.dataset.name.includes(query);
+      return matchCat && matchSearch;
+    });
+
+    // sort
+    visible.sort((a,b) => {
+      if (sort==='price-asc') return +a.dataset.price - +b.dataset.price;
+      if (sort==='price-desc') return +b.dataset.price - +a.dataset.price;
+      if (sort==='rating') return +b.dataset.rating - +a.dataset.rating;
+      if (sort==='points') return +b.dataset.points - +a.dataset.points;
+      return 0;
+    });
+
+    cards.forEach(c=>c.classList.add('hidden'));
+    const grid = document.getElementById('products-grid');
+    visible.forEach(c=>{ c.classList.remove('hidden'); grid.appendChild(c); });
+    document.getElementById('empty-state').style.display = visible.length ? 'none' : 'block';
+  }
+
+  function openProduct(id) {
+    localStorage.setItem('ecoloop-product', id);
+    window.location.href = 'ecoloop-product.html';
+  }
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  const app = initializeApp({apiKey:"AIzaSyAwLSnJRagnbP98WyZE-hP2x_bP3ivwdCE",authDomain:"ecoloop-59fe5.firebaseapp.com",projectId:"ecoloop-59fe5",storageBucket:"ecoloop-59fe5.firebasestorage.app",messagingSenderId:"1035537327435",appId:"1:1035537327435:web:674f6ea8c807d82b73b4ce"});
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, user => { if (!user) window.location.href = "ecoloop-login.html"; });
+</script>
+</body>
+</html>

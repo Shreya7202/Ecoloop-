@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoLoop — Recycle. Shop. Sustain.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-bright: #52b788;
+    --green-light: #b7e4c7;
+    --cream: #f4f1e8;
+    --earth: #8b6f47;
+    --earth-light: #d4a96a;
+    --white: #ffffff;
+    --text-dark: #0f1f17;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(244, 241, 232, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45, 106, 79, 0.15);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--green-deep);
+    letter-spacing: -0.03em;
+  }
+  .logo span { color: var(--green-bright); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--green-deep);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green-bright); }
+
+  .nav-cta {
+    background: var(--green-mid);
+    color: var(--white) !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 2rem;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--green-deep) !important; color: var(--white) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-bg-circle.c1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(82,183,136,0.18) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .hero-bg-circle.c2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(212,169,106,0.12) 0%, transparent 70%);
+    bottom: 50px; left: -80px;
+    animation: pulse 8s ease-in-out infinite reverse;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .hero-left { z-index: 1; }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(45, 106, 79, 0.1);
+    border: 1px solid rgba(45,106,79,0.2);
+    color: var(--green-mid);
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before { content: '🌿'; }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--green-deep);
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--green-bright);
+  }
+
+  .hero-desc {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: #4a6658;
+    line-height: 1.75;
+    max-width: 480px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--green-deep);
+    color: var(--white);
+    padding: 0.9rem 2rem;
+    border-radius: 3rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(26,58,42,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(26,58,42,0.3); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green-deep);
+    padding: 0.9rem 2rem;
+    border-radius: 3rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 2px solid var(--green-mid);
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { background: var(--green-mid); color: var(--white); }
+
+  .hero-stats {
+    margin-top: 3rem;
+    display: flex;
+    gap: 2.5rem;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-deep);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: #7a9a87;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Hero right - visual */
+  .hero-right {
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.8s 0.3s ease both;
+  }
+
+  .hero-visual {
+    width: 440px;
+    height: 440px;
+    position: relative;
+  }
+
+  .hero-card {
+    position: absolute;
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 40px rgba(26,58,42,0.12);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .hero-card.main {
+    width: 260px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: float 4s ease-in-out infinite;
+    border: 2px solid rgba(82,183,136,0.2);
+  }
+
+  .hero-card.side1 {
+    width: 160px;
+    top: 20px; right: 0;
+    animation: float 5s 1s ease-in-out infinite;
+    background: var(--green-deep);
+    color: var(--white);
+  }
+
+  .hero-card.side2 {
+    width: 160px;
+    bottom: 40px; left: 0;
+    animation: float 6s 0.5s ease-in-out infinite;
+    background: var(--earth);
+    color: var(--white);
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .hero-card.main { animation: floatMain 4s ease-in-out infinite; }
+  @keyframes floatMain {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+    50% { transform: translate(-50%, -50%) translateY(-10px); }
+  }
+
+  .card-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .card-title { font-weight: 600; font-size: 0.95rem; color: var(--green-deep); margin-bottom: 0.3rem; }
+  .hero-card.side1 .card-title,
+  .hero-card.side2 .card-title { color: var(--white); }
+  .card-sub { font-size: 0.78rem; color: #8aaa95; }
+  .hero-card.side1 .card-sub,
+  .hero-card.side2 .card-sub { color: rgba(255,255,255,0.7); }
+
+  .card-progress {
+    margin-top: 0.8rem;
+    background: var(--green-light);
+    border-radius: 1rem;
+    height: 6px;
+    overflow: hidden;
+  }
+  .card-progress-fill {
+    height: 100%;
+    background: var(--green-bright);
+    border-radius: 1rem;
+    width: 72%;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .section {
+    padding: 6rem 4rem;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-bright);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    color: var(--green-deep);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: #5a7a68;
+    max-width: 540px;
+    line-height: 1.7;
+  }
+
+  /* HOW IT WORKS */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3.5rem;
+  }
+
+  .how-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2rem;
+    border: 1.5px solid rgba(82,183,136,0.15);
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .how-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-bright));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .how-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(26,58,42,0.1); }
+  .how-card:hover::before { transform: scaleX(1); }
+
+  .how-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(82,183,136,0.15);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .how-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .how-title { font-size: 1.05rem; font-weight: 600; color: var(--green-deep); margin-bottom: 0.5rem; }
+  .how-desc { font-size: 0.9rem; color: #6a8a78; line-height: 1.65; }
+
+  /* ── FEATURES SPLIT ── */
+  .features-section {
+    background: var(--green-deep);
+    padding: 6rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .features-section::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(82,183,136,0.12) 0%, transparent 70%);
+  }
+
+  .features-section .section-title { color: var(--white); }
+  .features-section .section-label { color: var(--green-bright); }
+  .features-section .section-sub { color: rgba(255,255,255,0.6); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3.5rem;
+  }
+
+  .feature-block {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+  }
+
+  .feature-icon-wrap {
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: rgba(82,183,136,0.15);
+    border: 1px solid rgba(82,183,136,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .feature-text h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+  .feature-text p {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.65;
+  }
+
+  /* ── MARKETPLACE PREVIEW ── */
+  .marketplace-section { padding: 6rem 4rem; background: var(--cream); }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .product-card {
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid rgba(82,183,136,0.12);
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(26,58,42,0.1); }
+
+  .product-img {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+  }
+  .p1 { background: linear-gradient(135deg, #d4edda, #a8d5b5); }
+  .p2 { background: linear-gradient(135deg, #fef9c3, #fde68a); }
+  .p3 { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+  .p4 { background: linear-gradient(135deg, #ffe4e6, #fecdd3); }
+
+  .product-info { padding: 1rem; }
+  .product-name { font-size: 0.9rem; font-weight: 600; color: var(--green-deep); }
+  .product-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    background: rgba(82,183,136,0.12);
+    color: var(--green-mid);
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    margin: 0.3rem 0;
+  }
+  .product-price { font-size: 1rem; font-weight: 700; color: var(--earth); }
+
+  /* ── RECYCLING CTA ── */
+  .recycle-cta {
+    margin: 0 4rem;
+    border-radius: 28px;
+    background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-deep) 100%);
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .recycle-cta::before {
+    content: '♻️';
+    position: absolute;
+    font-size: 12rem;
+    right: 220px;
+    top: -20px;
+    opacity: 0.08;
+  }
+
+  .recycle-cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .recycle-cta p {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    max-width: 480px;
+  }
+  .recycle-actions { display: flex; gap: 1rem; flex-direction: column; }
+  .btn-white {
+    background: var(--white);
+    color: var(--green-deep);
+    padding: 0.9rem 1.8rem;
+    border-radius: 3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    transition: transform 0.2s;
+  }
+  .btn-white:hover { transform: scale(1.03); }
+  .btn-outline-white {
+    background: transparent;
+    color: var(--white);
+    padding: 0.9rem 1.8rem;
+    border-radius: 3rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,0.4);
+    text-align: center;
+    white-space: nowrap;
+    transition: border-color 0.2s;
+  }
+  .btn-outline-white:hover { border-color: rgba(255,255,255,0.9); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 4rem;
+    background: var(--green-deep);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--green-bright); }
+  footer p { font-size: 0.82rem; color: rgba(255,255,255,0.4); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.82rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--green-bright); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+    .hero-right { display: none; }
+    .section { padding: 4rem 1.5rem; }
+    .how-grid { grid-template-columns: 1fr; }
+    .features-section { padding: 4rem 1.5rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .marketplace-section { padding: 4rem 1.5rem; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .recycle-cta { margin: 0 1.5rem; grid-template-columns: 1fr; padding: 2.5rem; }
+    footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Eco<span>Loop</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#marketplace">Marketplace</a></li>
+    <li><a href="#recycle" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">Sustainable Living Platform</div>
+    <h1>Recycle Smarter.<br><em>Shop Greener.</em><br>Live Better.</h1>
+    <p class="hero-desc">EcoLoop connects recycling providers & receivers while offering a curated marketplace of eco-friendly products — all in one platform built for a sustainable future.</p>
+    <div class="hero-actions">
+      <a href="#recycle" class="btn-primary">Start Recycling</a>
+      <a href="#marketplace" class="btn-secondary">Browse Products</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">12K+</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4.8T</div>
+        <div class="stat-label">Waste Recycled</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">350+</div>
+        <div class="stat-label">Eco Products</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-card main">
+        <div class="card-icon">♻️</div>
+        <div class="card-title">Recycling Request</div>
+        <div class="card-sub">Pickup scheduled for tomorrow</div>
+        <div class="card-progress"><div class="card-progress-fill"></div></div>
+      </div>
+      <div class="hero-card side1">
+        <div class="card-icon">🌿</div>
+        <div class="card-title">Eco Points</div>
+        <div class="card-sub">+240 this week</div>
+      </div>
+      <div class="hero-card side2">
+        <div class="card-icon">🛍️</div>
+        <div class="card-title">New Arrivals</div>
+        <div class="card-sub">12 eco products</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <span class="section-label reveal">How It Works</span>
+  <h2 class="section-title reveal">Simple Steps to a<br>Greener Life</h2>
+  <p class="section-sub reveal">Whether you're recycling waste or shopping sustainably, EcoLoop makes it effortless.</p>
+
+  <div class="how-grid">
+    <div class="how-card reveal">
+      <div class="how-num">01</div>
+      <div class="how-icon">👤</div>
+      <div class="how-title">Create Your Profile</div>
+      <div class="how-desc">Sign up as a <strong>Provider</strong> (you have recyclables) or a <strong>Receiver</strong> (you collect & process them). Set your location and preferences.</div>
+    </div>
+    <div class="how-card reveal">
+      <div class="how-num">02</div>
+      <div class="how-icon">📦</div>
+      <div class="how-title">Request or Accept Pickup</div>
+      <div class="how-desc">Providers post recycling requests. Receivers browse and accept pickups nearby. Schedule a convenient time and complete the handoff.</div>
+    </div>
+    <div class="how-card reveal">
+      <div class="how-num">03</div>
+      <div class="how-icon">🛒</div>
+      <div class="how-title">Shop Eco Products</div>
+      <div class="how-desc">Earn EcoPoints for every recycling activity and redeem them in our curated marketplace of environment-friendly products.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <span class="section-label reveal">Platform Features</span>
+  <h2 class="section-title reveal">Everything You Need<br>in One Place</h2>
+  <p class="section-sub reveal">EcoLoop is designed to make sustainable living accessible, rewarding, and community-driven.</p>
+
+  <div class="features-grid">
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">🗺️</div>
+      <div class="feature-text">
+        <h3>Location-Based Matching</h3>
+        <p>Automatically connect nearby providers and receivers for efficient, low-emission recycling pickups.</p>
+      </div>
+    </div>
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">🌱</div>
+      <div class="feature-text">
+        <h3>EcoPoints Rewards</h3>
+        <p>Earn points for every recycling activity. Redeem them for discounts on eco-friendly products in our marketplace.</p>
+      </div>
+    </div>
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">📊</div>
+      <div class="feature-text">
+        <h3>Impact Dashboard</h3>
+        <p>Track your environmental impact — CO₂ saved, waste diverted, and trees equivalent — in real time.</p>
+      </div>
+    </div>
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">🔒</div>
+      <div class="feature-text">
+        <h3>Verified Profiles</h3>
+        <p>All providers and receivers are verified for trust and safety. Ratings and reviews keep the community accountable.</p>
+      </div>
+    </div>
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">🛍️</div>
+      <div class="feature-text">
+        <h3>Curated Eco Marketplace</h3>
+        <p>Shop from hundreds of certified eco-friendly products — from bamboo essentials to upcycled goods.</p>
+      </div>
+    </div>
+    <div class="feature-block reveal">
+      <div class="feature-icon-wrap">🔔</div>
+      <div class="feature-text">
+        <h3>Smart Notifications</h3>
+        <p>Stay informed with pickup reminders, new product alerts, and community milestones via smart notifications.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETPLACE PREVIEW -->
+<section class="marketplace-section" id="marketplace">
+  <span class="section-label reveal">Eco Marketplace</span>
+  <h2 class="section-title reveal">Shop Products That<br>Care for the Planet</h2>
+  <p class="section-sub reveal">Every product in EcoLoop is vetted for sustainability — from packaging to production.</p>
+
+  <div class="products-grid">
+    <div class="product-card reveal">
+      <div class="product-img p1">🎋</div>
+      <div class="product-info">
+        <div class="product-name">Bamboo Toothbrush Set</div>
+        <div class="product-tag">Zero Waste</div>
+        <div class="product-price">₹299</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img p2">🌻</div>
+      <div class="product-info">
+        <div class="product-name">Organic Beeswax Wraps</div>
+        <div class="product-tag">Compostable</div>
+        <div class="product-price">₹449</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img p3">💧</div>
+      <div class="product-info">
+        <div class="product-name">Steel Water Bottle</div>
+        <div class="product-tag">Reusable</div>
+        <div class="product-price">₹599</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img p4">🌸</div>
+      <div class="product-info">
+        <div class="product-name">Natural Soap Bar</div>
+        <div class="product-tag">Plastic-Free</div>
+        <div class="product-price">₹189</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECYCLING CTA -->
+<div class="recycle-cta" id="recycle">
+  <div>
+    <h2>Ready to Close the Loop?</h2>
+    <p>Join thousands of EcoLoop users turning waste into worth. Whether you have recyclables to share or products to collect — there's a place for you in the loop.</p>
+  </div>
+  <div class="recycle-actions">
+    <a href="#" class="btn-white">I'm a Provider</a>
+    <a href="#" class="btn-outline-white">I'm a Receiver</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Eco<span>Loop</span></div>
+  <p>© 2025 EcoLoop. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
